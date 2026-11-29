@@ -3,8 +3,9 @@
  * Used to label sections within screens
  */
 import React from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
 import { COLORS, SPACING, themedStyles, TYPE } from '../theme/colors';
+import { AppText as Text } from './AppText';
 
 export const SectionHeader = ({ title, actionLabel, onAction }) => (
   <View style={styles.container}>

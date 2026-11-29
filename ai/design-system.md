@@ -36,32 +36,29 @@ The palette has primary, secondary, and muted text roles. Keep readable text at 
 
 ## Typography
 
-Font: **Inter**, weights 400, 500, 600. No 700 or heavier. The family follows the weight automatically, so write `fontWeight`, never a family name.
+**Inter** is the UI font. The selected weight maps to a bundled font asset. The table lists the shared styles used by the web and native app.
 
-Use the semantic token (`...TYPE.cardTitle`), not a raw size.
-
-| Token | Size / weight | Use |
+| Token | Size / line height / weight | Use |
 |---|---|---|
-| `screenTitle` | 24 / 600 | Screen header title |
-| `sectionTitle` | 18 / 600 | Section titles |
-| Card title | 16 / 600 | Home card titles (`overviewTitle`) |
-| `cardTitle` | 16 / 600 | Names and row titles |
-| `body` | 14 / 500 | Default text |
-| `secondary` | 13 / 400 | Supporting text, labels |
-| `caption` | 12 / 400 | Metadata |
-| `infoTitle` | **9 / 400** | Column or info titles above a list ("Stocks (10)", "Current (Invested)") |
-| `portfolioValue` | 28 / 600 | The one big number on a card |
+| `screenTitle` | 20 / 26 / 600 | Screen headers |
+| `sectionTitle`, `cardTitle` | 16 / 22 / 600 | Section and card headings |
+| `rowTitle`, `tab` | 14 / 20 / 500 | Row names and in-screen tabs |
+| `body` | 14 / 20 / 400 | Body text |
+| `secondary` | 13 / 18 / 400 | Supporting text |
+| `secondaryMedium`, `inputLabel` | 13 / 18 / 500 | Emphasized labels |
+| `caption`, `infoTitle` | 12 / 18 / 400 | Metadata and column labels |
+| `captionMedium` | 12 / 18 / 500 | Emphasized metadata |
+| `smallValue`, `plPercent` | 13 / 18 / 500 | Supporting values and percentages |
+| `listAmount` | 15 / 20 / 600 | Main value in a list row |
+| `portfolioValue` | 28 / 34 / 600 | Main balance |
+| `stockPrice` | 20 / 26 / 600 | Stock price |
+| `button` | 14 / 20 / 600 | Button label |
+| `inputText` | 16 / 22 / 400 | Editable text |
+| `navLabel` | 12 / 16 / 500 | Bottom navigation label |
 
-### Fixed size rules (do not change without a decision)
+Use `AppText` and `AppTextInput` with a `variant` or a style built from `TYPE`. Leave the variant off when text needs to inherit from a parent. Android follows the device text setting by default. In **Profile → Text size**, Compact uses the standard app size. Use `useAppWindowDimensions()` for layout breakpoints that depend on text scale.
 
-| Where | Rule |
-|---|---|
-| **List row** (stock, dividend, holding) | Logo 40, title 14, current value 12, grey text 10, gap above grey text 4, row padding 12 |
-| **Summary card rows** | Label 12, value 12 |
-| **Summary card** | Label 12 grey, big value 28, round button 40, dashed line, rows |
-| **Home card titles** | 16 |
-| **Tab bar label** | 10 |
-| **Info titles** | 9 (token `infoTitle`) |
+Keep full financial values visible. A holdings row keeps the name and amount together when they fit and puts the amount on an additional line when needed. Preserve readable text and usable controls at larger text sizes.
 
 ## Spacing
 
@@ -74,7 +71,7 @@ Use the semantic token (`...TYPE.cardTitle`), not a raw size.
 
 ## Radius
 
-`RADIUS`: `sm 6`, `md 10`, `lg 14`, `xl 18`, `xxl 22`, `full`. Cards use `xl` (18). Controls and inputs `md` (10). Company logos 8. Round buttons and avatars are circles. Inner radius is never bigger than the outer one minus the padding.
+`RADIUS`: `sm 6`, `md 10`, `lg 12`, `xl 16`, `xxl 20`, `full`. Cards use `xl` (16). Controls and inputs `md` (10). Company logos 8. Round buttons and avatars are circles. Inner radius is never bigger than the outer one minus the padding.
 
 ## Icons
 
@@ -96,7 +93,7 @@ Package naming differs from the Iconsax website. Tab icons in use: `Home2`, `Cha
 
 ## Navigation
 
-- Bottom bar, floating, 4 tabs: **Home, Invest, Member, Dividend**. Labels use the singular short form.
+- Bottom bar, floating, 5 tabs: **Home, Stocks, News, Members, Dividend**.
 - Profile is not a tab. It opens from the round avatar at the top right of every header.
 - Every detail screen has a back arrow in its header.
 - On the web, the page the user is on survives a browser reload. It resets to Home after logout.
@@ -109,7 +106,7 @@ Package naming differs from the Iconsax website. Tab icons in use: `Home2`, `Cha
 
 ## Do not
 
-- Do not add gradients, glows, blurs or emoji.
+- Keep content surfaces flat and free of gradients, glows, blur and emoji. The existing floating navigation uses a translucent material.
 - Do not use another font or a size outside the tokens.
 - Do not write a color literal (except the avatar background and the toast pill).
 - Do not add a second accent color.

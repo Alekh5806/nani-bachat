@@ -2,12 +2,12 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { StackActions, useTheme } from '@react-navigation/native';
 import { createStackNavigator, TransitionPresets } from '@react-navigation/stack';
-import { View, Text, StyleSheet, Platform, Animated, PanResponder, Pressable } from 'react-native';
+import { View, StyleSheet, Platform, Animated, PanResponder, Pressable } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Home2, Chart1, Chart21, DocumentText, Profile2User, Wallet3, Profile } from 'iconsax-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COLORS, RADIUS, TYPE, themedStyles } from '../theme/colors';
+import { COLORS, RADIUS, themedStyles } from '../theme/colors';
 
 import { DashboardScreen } from '../screens/DashboardScreen';
 import { AssetStocksScreen } from '../screens/AssetStocksScreen';
@@ -26,6 +26,7 @@ import { ContributionsScreen } from '../screens/ContributionsScreen';
 import { DividendsScreen } from '../screens/DividendsScreen';
 import { AddDividendScreen } from '../screens/AddDividendScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
+import { AppText } from '../components/AppText';
 import { getTabBarOffset, TAB_BAR_HEIGHT, TabBarHeightContext } from '../components/TabBarSpacer';
 import { withScreenTheme } from './withScreenTheme';
 
@@ -200,6 +201,7 @@ const FloatingTabBar = ({ state, navigation, onHeight }) => {
       style={[
         styles.bar,
         HAS_LIQUID_GLASS && styles.barGlass,
+        (IS_ANDROID || Platform.OS === 'web') && styles.barMaterial,
         Platform.OS === 'web' && styles.barWeb,
         IS_ANDROID && !ANDROID_BLUR && styles.barSolid,
         { bottom: getTabBarOffset(insets.bottom), left: insets.left + 8, right: insets.right + 8 },
@@ -250,14 +252,14 @@ const FloatingTabBar = ({ state, navigation, onHeight }) => {
               onPress={() => selectTab(index)}
             >
               {Glyph && <Glyph size={24} color={color} variant={focused ? 'Bold' : 'Linear'} />}
-              <Text
+              <AppText
+                variant="navLabel"
                 style={[styles.label, { color }]}
                 maxFontSizeMultiplier={labelScaleLimit}
                 numberOfLines={IS_ANDROID ? 1 : undefined}
-                adjustsFontSizeToFit={IS_ANDROID}
               >
                 {TAB_LABELS[route.name] || route.name}
-              </Text>
+              </AppText>
             </Pressable>
           );
         })}
@@ -349,12 +351,14 @@ const styles = themedStyles(() => ({
     borderColor: COLORS.divider,
     backgroundColor: COLORS.isDark ? 'rgba(30, 30, 30, 0.72)' : 'rgba(255, 255, 255, 0.78)',
   },
+  barMaterial: {
+    backgroundColor: COLORS.tabBarMaterial,
+    borderColor: COLORS.tabBarOutline,
+  },
   barSolid: { backgroundColor: COLORS.cardElevated },
   // Web has no native glass, so the material is built with a backdrop filter,
   // a bright top rim and a soft shadow. Newer Android and older iOS use BlurView.
   barWeb: {
-    backgroundColor: COLORS.isDark ? 'rgba(40, 40, 42, 0.78)' : 'rgba(255, 255, 255, 0.84)',
-    borderColor: COLORS.isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.8)',
     backdropFilter: 'blur(28px) saturate(180%)',
     WebkitBackdropFilter: 'blur(28px) saturate(180%)',
     boxShadow: COLORS.isDark
@@ -385,7 +389,6 @@ const styles = themedStyles(() => ({
     gap: 2,
   },
   label: {
-    ...TYPE.navLabel,
     width: '100%',
     paddingHorizontal: IS_ANDROID ? LABEL_PADDING : 0,
     textAlign: 'center',

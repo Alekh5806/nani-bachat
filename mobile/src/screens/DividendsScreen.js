@@ -5,7 +5,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { shortName } from '../utils/names';
 import {
-  View, Text, ScrollView, RefreshControl
+  View, ScrollView, RefreshControl
 } from 'react-native';
 
 import { Add } from 'iconsax-react-native';
@@ -18,6 +18,7 @@ import { CompanyLogo } from '../components/CompanyLogo';
 import { COLORS, SPACING, themedStyles, TYPE } from '../theme/colors';
 import { TabBarSpacer } from '../components/TabBarSpacer';
 import { SummaryCard } from '../components/SummaryCard';
+import { AppText } from '../components/AppText';
 
 export const DividendsScreen = ({ navigation }) => {
   const { user } = useAuthStore();
@@ -104,15 +105,15 @@ export const DividendsScreen = ({ navigation }) => {
         />
 
         <View style={styles.listHeader}>
-          <Text style={styles.listHeaderText}>Dividends</Text>
-          <Text style={[styles.listHeaderText, styles.numericText]}>Total amount (Shares)</Text>
+          <AppText style={styles.listHeaderText}>Dividends</AppText>
+          <AppText style={[styles.listHeaderText, styles.numericText]}>Total amount (Shares)</AppText>
         </View>
 
         {groups.map((group) => (
           <View key={group.key}>
             <View style={styles.band}>
-              <Text style={styles.bandText}>{group.label}</Text>
-              <Text style={styles.bandTotal}>{money(group.total)}</Text>
+              <AppText style={styles.bandText}>{group.label}</AppText>
+              <AppText style={styles.bandTotal}>{money(group.total)}</AppText>
             </View>
             {group.items.map((div, i) => {
               const dps = Number(div.dividend_per_share) || 0;
@@ -122,13 +123,13 @@ export const DividendsScreen = ({ navigation }) => {
                   <View style={styles.identity}>
                     <CompanyLogo symbol={div.stock_symbol} name={div.stock_name} size={40} />
                     <View style={styles.rowLeft}>
-                      <Text style={styles.rowName}>{shortName(div.stock_name)}</Text>
-                      <Text style={styles.rowSub}>{fmtDate(div.ex_date)}  •  ₹{div.dividend_per_share}/share</Text>
+                      <AppText style={styles.rowName}>{shortName(div.stock_name)}</AppText>
+                      <AppText style={styles.rowSub}>{fmtDate(div.ex_date)}  •  ₹{div.dividend_per_share}/share</AppText>
                     </View>
                   </View>
                   <View style={styles.rowRight}>
-                    <Text style={styles.rowAmount}>{money(div.total_dividend)}</Text>
-                    <Text style={[styles.rowSub, styles.numericText]}>{shares} shares</Text>
+                    <AppText style={styles.rowAmount}>{money(div.total_dividend)}</AppText>
+                    <AppText style={[styles.rowSub, styles.numericText]}>{shares} shares</AppText>
                   </View>
                 </View>
               );
@@ -139,10 +140,10 @@ export const DividendsScreen = ({ navigation }) => {
         {dividends.length === 0 && (
           <GlassCard style={styles.emptyCard}>
             <Icon name="🎁" size={40} color={COLORS.textMuted} style={styles.emptyIcon} />
-            <Text style={styles.emptyText}>No dividends recorded yet</Text>
-            <Text style={styles.emptySubtext}>
+            <AppText style={styles.emptyText}>No dividends recorded yet</AppText>
+            <AppText style={styles.emptySubtext}>
               Dividends will appear here when added
-            </Text>
+            </AppText>
           </GlassCard>
         )}
 

@@ -4,9 +4,10 @@
  * a muted description and a springy entrance. Works on iOS, Android and web.
  */
 import React, { useEffect, useRef } from 'react';
-import { View, Text, Animated, Easing } from 'react-native';
+import { View, Animated, Easing } from 'react-native';
 import { TickCircle, CloseCircle, InfoCircle } from 'iconsax-react-native';
 import { COLORS, SPACING, themedStyles, TYPE } from '../theme/colors';
+import { AppText as Text } from '../components/AppText';
 
 // The pill is dark in both themes, like Sileo's default.
 const PILL_BG = '#0B0B0C';

@@ -4,13 +4,14 @@
  * label / value rows (PreviewRow) and an optional totals block (PreviewTotal).
  */
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import { FormCard } from './FormScreen';
 import { COLORS, SPACING, themedStyles, TYPE } from '../theme/colors';
+import { AppText } from './AppText';
 
 export const PreviewCard = ({ title, style, children }) => (
   <FormCard style={style}>
-    <Text style={styles.title}>{title}</Text>
+    <AppText style={styles.title}>{title}</AppText>
     {children}
   </FormCard>
 );
@@ -19,12 +20,12 @@ export const PreviewCard = ({ title, style, children }) => (
 export const PreviewRow = ({ label, sub, value, color, strong }) => (
   <View style={styles.row}>
     <View style={styles.labelBlock}>
-      <Text style={[styles.label, strong && styles.labelStrong]}>{label}</Text>
-      {!!sub && <Text style={styles.sub}>{sub}</Text>}
+      <AppText style={[styles.label, strong && styles.labelStrong]}>{label}</AppText>
+      {!!sub && <AppText style={styles.sub}>{sub}</AppText>}
     </View>
-    <Text style={[styles.value, strong && styles.valueStrong, color && { color }]}>
+    <AppText style={[styles.value, strong && styles.valueStrong, color && { color }]}>
       {value}
-    </Text>
+    </AppText>
   </View>
 );
 

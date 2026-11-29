@@ -8,14 +8,16 @@
  *     rows={[{ label: 'Invested', value: '₹1,10,892.39', color }]} note="Optional footnote" />
  */
 import React from 'react';
-import { View, Text, Pressable, ActivityIndicator } from 'react-native';
+import { View, Pressable, ActivityIndicator } from 'react-native';
+import Svg, { Line } from 'react-native-svg';
 import { AmountText } from './AmountText';
 import { GlassCard } from './GlassCard';
 import { COLORS, SPACING, themedStyles, TYPE } from '../theme/colors';
+import { AppText } from './AppText';
 
 export const SummaryCard = ({ label, value, valueColor, action, rows = [], note, style }) => (
   <GlassCard style={[styles.card, style]}>
-    <Text style={styles.label}>{label}</Text>
+    <AppText style={styles.label}>{label}</AppText>
     <View style={styles.top}>
       <AmountText style={[styles.big, valueColor && { color: valueColor }]}>{value}</AmountText>
       {action && (
@@ -31,18 +33,20 @@ export const SummaryCard = ({ label, value, valueColor, action, rows = [], note,
     </View>
     {rows.length > 0 && (
       <>
-        <View style={styles.dashedClip}>
-          <View style={styles.dashed} />
+        <View style={styles.divider} pointerEvents="none" accessible={false}>
+          <Svg width="100%" height={1}>
+            <Line x1={0} x2="100%" y1={0.5} y2={0.5} stroke={COLORS.textPrimary} strokeOpacity={0.2} strokeDasharray="2 2" />
+          </Svg>
         </View>
         {rows.map((row) => (
           <View key={row.label} style={styles.row}>
-            <Text style={styles.rowLabel}>{row.label}</Text>
-            <Text style={[styles.rowValue, row.color && { color: row.color }]}>{row.value}</Text>
+            <AppText style={styles.rowLabel}>{row.label}</AppText>
+            <AppText style={[styles.rowValue, row.color && { color: row.color }]}>{row.value}</AppText>
           </View>
         ))}
       </>
     )}
-    {!!note && <Text style={styles.note}>{note}</Text>}
+    {!!note && <AppText style={styles.note}>{note}</AppText>}
   </GlassCard>
 );
 
@@ -61,14 +65,7 @@ const styles = themedStyles(() => ({
     justifyContent: 'center',
   },
   pressed: { opacity: 0.7 },
-  // A dashed line: a clipped box holding a taller dashed-border box.
-  dashedClip: { height: 1, overflow: 'hidden', marginVertical: SPACING.lg },
-  dashed: {
-    height: 4,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: COLORS.isDark ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.2)',
-  },
+  divider: { height: 1, marginVertical: SPACING.lg },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: SPACING.sm, rowGap: SPACING.xs, paddingVertical: 6 },
   note: { ...TYPE.caption, color: COLORS.textMuted, marginTop: SPACING.sm },
   rowLabel: { ...TYPE.secondary, color: COLORS.textSecondary, flexBasis: 100, flexGrow: 1, flexShrink: 1 },

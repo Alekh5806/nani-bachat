@@ -10,7 +10,7 @@ All shared components live in `mobile/src/components`. Reuse these before writin
 | `SummaryCard` | Top card of a screen | Label, one big value, optional round action button, dashed line, label/value rows, optional footnote. Props: `label`, `value`, `valueColor`, `action {icon,onPress,loading,label}`, `rows [{label,value,color}]`, `note`. |
 | `GlassCard` | A plain card | Filled surface and hairline border. |
 | `PressCard` | A card that opens something | Paper `Card` with press feedback (shrinks to 97%, dims to 85%). Pass `onPress`. |
-| Home cards | Portfolio overview and breakdowns | Use a flat surface, radius 18, a one-pixel border and 20px padding. |
+| Home cards | Portfolio overview and breakdowns | Use a flat surface, radius 16, a one-pixel border and 20px padding. |
 | `SectionHeader` | Title above a group | |
 | `TabBarSpacer` | End of every scrolling screen | Height = tab bar + its offset + 16. |
 
@@ -24,6 +24,13 @@ All shared components live in `mobile/src/components`. Reuse these before writin
 | `UserAvatar` | Any member picture | Props: `person {avatar, name, avatar_color}`, `size`. Plain image or a letter circle. |
 | `AvatarPicker` | Choose own avatar | Paper `Dialog` with the 14 avatars. Saves with `PATCH /auth/profile/`. |
 | `ProfileButton` | Header avatar | Opens Profile. |
+
+## Typography
+
+| Component | Use | Props |
+|---|---|---|
+| `AppText` | Display text with the app’s font scaling preference | Optional `variant` from `TYPE` and the usual `Text` props and ref. Without a variant, use an existing style or inherit from the parent text. |
+| `AppTextInput` | Editable text with the same scaling policy | Optional `variant` and the usual `TextInput` props and ref. |
 
 ## Forms
 

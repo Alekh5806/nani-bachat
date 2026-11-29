@@ -3,9 +3,10 @@
  * Styled text input with floating label effect
  */
 import React, { useState } from 'react';
-import { View, TextInput, Text, Platform, ActivityIndicator } from 'react-native';
+import { View, Platform, ActivityIndicator } from 'react-native';
 import { Icon } from './Icon';
 import { COLORS, RADIUS, SPACING, themedStyles, TYPE } from '../theme/colors';
+import { AppText, AppTextInput } from './AppText';
 
 export const PremiumInput = ({
   label,
@@ -28,9 +29,9 @@ export const PremiumInput = ({
   return (
     <View style={[styles.container, style]}>
       {label && (
-        <Text style={[styles.label, focused && styles.labelFocused]}>
+        <AppText style={[styles.label, focused && styles.labelFocused]}>
           {label}
-        </Text>
+        </AppText>
       )}
       <View
         style={[
@@ -40,7 +41,7 @@ export const PremiumInput = ({
         ]}
       >
         {icon && <Icon name={icon} size={18} color={focused ? COLORS.accent : COLORS.textMuted} style={styles.icon} />}
-        <TextInput
+        <AppTextInput
           accessibilityLabel={label || placeholder}
           aria-invalid={Boolean(error)}
           value={value}
@@ -60,7 +61,7 @@ export const PremiumInput = ({
         />
         {loading && <ActivityIndicator size="small" color={COLORS.accent} style={styles.spinner} />}
       </View>
-      {error && <Text style={styles.error} accessibilityLiveRegion="polite">{error}</Text>}
+      {error && <AppText style={styles.error} accessibilityLiveRegion="polite">{error}</AppText>}
     </View>
   );
 };

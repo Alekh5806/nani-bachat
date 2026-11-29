@@ -3,7 +3,7 @@
  * One member: profile card, totals, pending contribution and contribution history.
  */
 import React, { useState, useCallback, useRef } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 
 import api from '../config/api';
@@ -15,6 +15,7 @@ import { UserAvatar } from '../components/UserAvatar';
 import { SectionHeader } from '../components/SectionHeader';
 import { COLORS, SPACING, RADIUS, themedStyles, TYPE } from '../theme/colors';
 import { TabBarSpacer } from '../components/TabBarSpacer';
+import { AppText as Text } from '../components/AppText';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const monthLabel = (m) => {

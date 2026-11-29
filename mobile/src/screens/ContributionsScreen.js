@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
 import {
   View,
-  Text,
   ScrollView,
   TouchableOpacity,
   RefreshControl,
@@ -29,6 +28,7 @@ import { PreviewRow, PreviewTotal } from '../components/PreviewCard';
 import { TabBarSpacer } from '../components/TabBarSpacer';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { todayInClub, dateLabel } from '../utils/portfolioHistory';
+import { AppText } from '../components/AppText';
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -585,9 +585,9 @@ export const ContributionsScreen = ({ route, navigation, embedded = false, view 
   const summarySection = embedded ? (
     monthsError ? (
       <FormCard style={styles.emptyCard}>
-        <Text style={styles.emptyText}>Couldn’t load contribution totals</Text>
+        <AppText style={styles.emptyText}>Couldn’t load contribution totals</AppText>
         <TouchableOpacity accessibilityRole="button" onPress={fetchAvailableMonths} style={styles.retry}>
-          <Text style={styles.retryText}>Retry</Text>
+          <AppText style={styles.retryText}>Retry</AppText>
         </TouchableOpacity>
       </FormCard>
     ) : !availableMonthsList ? (
@@ -618,9 +618,9 @@ export const ContributionsScreen = ({ route, navigation, embedded = false, view 
   const chipsSection = (
     <>
         <View style={styles.filterRow}>
-          <Text style={styles.filterLabel}>Month</Text>
+          <AppText style={styles.filterLabel}>Month</AppText>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Contribution month, ${filterMonthLabel}`} style={styles.monthButton} onPress={() => setShowMonthFilter(true)}>
-            <Text style={styles.monthButtonText}>{filterMonthLabel}</Text>
+            <AppText style={styles.monthButtonText}>{filterMonthLabel}</AppText>
             <ArrowDown2 size={12} color={COLORS.textSecondary} />
           </TouchableOpacity>
           {isAdmin && (
@@ -636,10 +636,10 @@ export const ContributionsScreen = ({ route, navigation, embedded = false, view 
     <>
         {isAdmin && (poolStatus?.unsettled_months?.length > 0) && (
           <View style={styles.unsettledBanner}>
-            <Text style={styles.unsettledTitle}>
+            <AppText style={styles.unsettledTitle}>
               {poolStatus.unsettled_months.length} month
               {poolStatus.unsettled_months.length > 1 ? 's need' : ' needs'} settling
-            </Text>
+            </AppText>
             <View style={styles.unsettledChips}>
               {poolStatus.unsettled_months.map((m) => (
                 <TouchableOpacity
@@ -650,13 +650,13 @@ export const ContributionsScreen = ({ route, navigation, embedded = false, view 
                     setShowCash(true);
                   }}
                 >
-                  <Text style={styles.unsettledChipText}>{formatMonth(m)}</Text>
+                  <AppText style={styles.unsettledChipText}>{formatMonth(m)}</AppText>
                 </TouchableOpacity>
               ))}
             </View>
-            <Text style={styles.unsettledHint}>
+            <AppText style={styles.unsettledHint}>
               Tap a month to open its pool status and settle it.
-            </Text>
+            </AppText>
           </View>
         )}
 
@@ -669,13 +669,13 @@ export const ContributionsScreen = ({ route, navigation, embedded = false, view 
               aria-expanded={showCash}
             >
               <View style={styles.poolTitleBlock}>
-                <Text style={styles.poolTitle}>Monthly cash</Text>
-                <Text style={styles.poolMonthText}>{formatMonth(poolMonth)}</Text>
+                <AppText style={styles.poolTitle}>Monthly cash</AppText>
+                <AppText style={styles.poolMonthText}>{formatMonth(poolMonth)}</AppText>
               </View>
               {poolStatus && !poolLoading && (
-                <Text style={[styles.settledBadge, poolStatus.is_settled ? styles.settledBadgePaid : styles.settledBadgeOpen]}>
+                <AppText style={[styles.settledBadge, poolStatus.is_settled ? styles.settledBadgePaid : styles.settledBadgeOpen]}>
                   {poolStatus.is_settled ? 'Settled' : 'Open'}
-                </Text>
+                </AppText>
               )}
               <AppIcon name={showCash ? 'chevron-up' : 'chevron-down'} size={16} color={COLORS.textSecondary} />
             </TouchableOpacity>
@@ -684,7 +684,7 @@ export const ContributionsScreen = ({ route, navigation, embedded = false, view 
               <ActivityIndicator accessibilityLabel="Loading monthly cash" style={styles.histSpinner} color={COLORS.accent} />
             ) : !poolStatus ? (
               <TouchableOpacity accessibilityRole="button" style={styles.retry} onPress={loadPoolStatus}>
-                <Text style={styles.retryText}>Couldn’t load monthly cash. Retry</Text>
+                <AppText style={styles.retryText}>Couldn’t load monthly cash. Retry</AppText>
               </TouchableOpacity>
             ) : (
               <>
@@ -716,36 +716,36 @@ export const ContributionsScreen = ({ route, navigation, embedded = false, view 
                 {/* The gap, said in plain words rather than as a signed number. */}
                 {Number(poolStatus?.overspend) > 0 && (
                   <View style={[styles.poolNote, styles.poolNoteWarn]}>
-                    <Text style={styles.poolNoteText}>
+                    <AppText style={styles.poolNoteText}>
                       {poolStatus.buying_member_name || 'Buyer'} paid{' '}
                       {formatBuyerAdvance(poolStatus.overspend)} extra from their own pocket.
-                    </Text>
-                    <Text style={styles.poolNoteSub}>
+                    </AppText>
+                    <AppText style={styles.poolNoteSub}>
                       The monthly buyer advance counts whole rupees only.
-                    </Text>
+                    </AppText>
                     {lateSales > 0 && (
-                      <Text style={styles.poolNoteSub}>
+                      <AppText style={styles.poolNoteSub}>
                         The {formatExact(lateSales)} from share sales arrived after the
                         purchase, so it could not cover this. It is waiting in the pool
                         for the next buy.
-                      </Text>
+                      </AppText>
                     )}
                     {poolStatus.next_installment != null && (
-                      <Text style={styles.poolNoteSub}>
+                      <AppText style={styles.poolNoteSub}>
                         Next installment {formatExact(poolStatus.next_installment)} after reimbursement.
-                      </Text>
+                      </AppText>
                     )}
                   </View>
                 )}
                 {Number(poolStatus?.underspend) > 0 && (
                   <View style={[styles.poolNote, styles.poolNoteInfo]}>
-                    <Text style={styles.poolNoteText}>
+                    <AppText style={styles.poolNoteText}>
                       {formatExact(poolStatus.underspend)} stays in the pool.
-                    </Text>
-                    <Text style={styles.poolNoteSub}>
+                    </AppText>
+                    <AppText style={styles.poolNoteSub}>
                       The next purchase spends it on top of that month's
                       contributions. Nobody is billed for it.
-                    </Text>
+                    </AppText>
                   </View>
                 )}
 
@@ -758,17 +758,17 @@ export const ContributionsScreen = ({ route, navigation, embedded = false, view 
                       onPress={() => setShowHandover(!showHandover)}
                     >
                       <View style={styles.handoverTitleBlock}>
-                        <Text style={styles.handoverTitle}>
+                        <AppText style={styles.handoverTitle}>
                           Send to {handover.buying_member_name || 'the buyer'}
-                        </Text>
-                        <Text style={styles.handoverSubtitle}>
+                        </AppText>
+                        <AppText style={styles.handoverSubtitle}>
                           {formatExact(handover.expected_to_buyer)} from{' '}
                           {handover.transfers.length} member
                           {handover.transfers.length > 1 ? 's' : ''}
                           {Number(handover.pool_cash_in_hands) > 0
                             ? ', incl. ' + formatExact(handover.pool_cash_in_hands) + ' of pool cash'
                             : ''}
-                        </Text>
+                        </AppText>
                       </View>
                       <AppIcon
                         name={showHandover ? 'chevron-up' : 'chevron-down'}
@@ -782,57 +782,57 @@ export const ContributionsScreen = ({ route, navigation, embedded = false, view 
                         {handover.transfers.map((row) => (
                           <View key={row.member} style={styles.handoverRow}>
                             <View style={styles.handoverWho}>
-                              <Text style={styles.handoverName}>{row.member_name}</Text>
+                              <AppText style={styles.handoverName}>{row.member_name}</AppText>
                               {/* Only worth spelling out when it is not just
                                   their plain monthly contribution. */}
                               {Number(row.holding) > 0 && (
-                                <Text style={styles.handoverBreakdown}>
+                                <AppText style={styles.handoverBreakdown}>
                                   {formatExact(row.contribution)} contribution +{' '}
                                   {formatExact(row.holding)} pool cash held
-                                </Text>
+                                </AppText>
                               )}
                               {row.status !== 'paid' && (
-                                <Text style={styles.handoverUnpaid}>Not paid yet</Text>
+                                <AppText style={styles.handoverUnpaid}>Not paid yet</AppText>
                               )}
                             </View>
-                            <Text
+                            <AppText
                               style={[
                                 styles.handoverAmount,
                                 Number(row.holding) > 0 && { color: COLORS.accent },
                               ]}
                             >
                               {formatExact(row.total)}
-                            </Text>
+                            </AppText>
                           </View>
                         ))}
 
                         {handover.buyer_keeps && (
                           <View style={styles.handoverRow}>
                             <View style={styles.handoverWho}>
-                              <Text style={styles.handoverName}>
+                              <AppText style={styles.handoverName}>
                                 {handover.buyer_keeps.member_name}
-                              </Text>
-                              <Text style={styles.handoverBreakdown}>
+                              </AppText>
+                              <AppText style={styles.handoverBreakdown}>
                                 Buying this month — keeps their own share
-                              </Text>
+                              </AppText>
                             </View>
-                            <Text style={styles.handoverAmount}>
+                            <AppText style={styles.handoverAmount}>
                               {formatExact(handover.buyer_keeps.total)}
-                            </Text>
+                            </AppText>
                           </View>
                         )}
 
                         {Number(handover.unassigned_cash) > 0 && (
-                          <Text style={styles.handoverNote}>
+                          <AppText style={styles.handoverNote}>
                             {formatExact(handover.unassigned_cash)} was paid in during an
                             earlier month that bought nothing, so no one is recorded as
                             holding it.
-                          </Text>
+                          </AppText>
                         )}
-                        <Text style={styles.handoverNote}>
+                        <AppText style={styles.handoverNote}>
                           Pool cash held is the pool's money, not a debt. Sending it on
                           does not change anyone's contribution or ownership share.
-                        </Text>
+                        </AppText>
                       </View>
                     )}
                   </View>
@@ -848,14 +848,14 @@ export const ContributionsScreen = ({ route, navigation, embedded = false, view 
                 </View>
 
                 {!poolStatus?.buying_member && (
-                  <Text style={styles.poolWarning}>
+                  <AppText style={styles.poolWarning}>
                     No buyer recorded for this month. Set one before settling.
-                  </Text>
+                  </AppText>
                 )}
                 {Number(poolStatus?.unpaid_count) > 0 && (
-                  <Text style={styles.poolWarning}>
+                  <AppText style={styles.poolWarning}>
                     {poolStatus.unpaid_count} unpaid — collect first
-                  </Text>
+                  </AppText>
                 )}
 
                 <PremiumButton
@@ -891,7 +891,7 @@ export const ContributionsScreen = ({ route, navigation, embedded = false, view 
   const paidMonthKeys = activeHistory?.paidMonths || [];
   const monthPicker = histFilter === 'paid' && (
     <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Payment history month, ${histMonthLabel}`} style={styles.monthButton} onPress={() => setShowMonthPicker(true)}>
-      <Text style={styles.monthButtonText}>{histMonthLabel}</Text>
+      <AppText style={styles.monthButtonText}>{histMonthLabel}</AppText>
       <ArrowDown2 size={12} color={COLORS.textSecondary} />
     </TouchableOpacity>
   );
@@ -909,7 +909,7 @@ export const ContributionsScreen = ({ route, navigation, embedded = false, view 
             aria-selected={active}
             onPress={() => setHistFilter(key)}
           >
-            <Text style={[styles.monthChipText, active && styles.monthChipTextActive]}>{label}</Text>
+            <AppText style={[styles.monthChipText, active && styles.monthChipTextActive]}>{label}</AppText>
           </TouchableOpacity>
         );
       })}
@@ -922,12 +922,12 @@ export const ContributionsScreen = ({ route, navigation, embedded = false, view 
     <>
       {sortedMonths.length === 0 ? (
         <FormCard style={styles.emptyCard}>
-          <Text style={styles.emptyText}>
+          <AppText style={styles.emptyText}>
             {!isHistory || !activeHistory?.hasRecords
               ? 'No contributions recorded yet'
               : histFilter === 'unpaid' ? 'All contributions are paid' : 'No paid contributions for this period'}
-          </Text>
-          {!isHistory && isAdmin && <Text style={styles.emptySubtext}>Generate a month to create entries.</Text>}
+          </AppText>
+          {!isHistory && isAdmin && <AppText style={styles.emptySubtext}>Generate a month to create entries.</AppText>}
         </FormCard>
       ) : (
         sortedMonths.map((month) => {
@@ -935,12 +935,12 @@ export const ContributionsScreen = ({ route, navigation, embedded = false, view 
           return (
             <View key={month}>
               <View style={[styles.band, { marginHorizontal: -bandBleed, paddingHorizontal: bandBleed }]}>
-                <Text style={styles.bandText}>{formatMonth(month)}</Text>
-                <Text style={styles.bandTotal}>
+                <AppText style={styles.bandText}>{formatMonth(month)}</AppText>
+                <AppText style={styles.bandTotal}>
                   {isHistory
                     ? `${rows.length} ${histFilter}`
                     : `${rows.filter((c) => c.status === 'paid').length}/${rows.length} paid`}
-                </Text>
+                </AppText>
               </View>
               {rows.map((contrib, i) => {
                 const paid = contrib.status === 'paid';
@@ -955,18 +955,18 @@ export const ContributionsScreen = ({ route, navigation, embedded = false, view 
                       <UserAvatar person={person} size={40} />
                       <View style={styles.hLeft}>
                         <View style={styles.hNameRow}>
-                          <Text style={styles.hName}>{contrib.member_name || 'Member'}</Text>
-                          {(parseFloat(contrib.buyer_topup) || 0) > 0 && <Text style={styles.hBuyer}>Buyer</Text>}
+                          <AppText style={styles.hName}>{contrib.member_name || 'Member'}</AppText>
+                          {(parseFloat(contrib.buyer_topup) || 0) > 0 && <AppText style={styles.hBuyer}>Buyer</AppText>}
                         </View>
-                        {!!sub && <Text style={styles.hSub}>{sub}</Text>}
+                        {!!sub && <AppText style={styles.hSub}>{sub}</AppText>}
                         {/* payable_amount is the cash handed over, including any pool cash returned. */}
                         {adjustmentNotes(contrib).map((note) => (
-                          <Text key={note} style={styles.adjustmentNote}>{note}</Text>
+                          <AppText key={note} style={styles.adjustmentNote}>{note}</AppText>
                         ))}
                       </View>
                     </View>
                     <View style={styles.hRight}>
-                      <Text style={styles.hAmount}>{fmtFull(contrib.payable_amount ?? contrib.amount)}</Text>
+                      <AppText style={styles.hAmount}>{fmtFull(contrib.payable_amount ?? contrib.amount)}</AppText>
                     </View>
                     {isAdmin && (
                       <View style={styles.hActions}>
@@ -1035,9 +1035,9 @@ export const ContributionsScreen = ({ route, navigation, embedded = false, view 
             <PreviewRow label="Stays in the pool" value={formatExact(poolStatus?.closing_cash)} strong />
           </PreviewTotal>
           {lateSales > 0 && (
-            <Text style={styles.settleNote}>
+            <AppText style={styles.settleNote}>
               {formatExact(lateSales)} sold after the buy is kept for next month.
-            </Text>
+            </AppText>
           )}
         </View>
       </DialogCard>
@@ -1062,8 +1062,8 @@ export const ContributionsScreen = ({ route, navigation, embedded = false, view 
                 <Icon size={18} color={danger ? COLORS.loss : COLORS.accent} />
               </View>
               <View style={styles.toolText}>
-                <Text style={[styles.toolRowText, danger && { color: COLORS.loss }]}>{label}</Text>
-                <Text style={styles.toolHint}>{hint}</Text>
+                <AppText style={[styles.toolRowText, danger && { color: COLORS.loss }]}>{label}</AppText>
+                <AppText style={styles.toolHint}>{hint}</AppText>
               </View>
             </TouchableOpacity>
           ))}
@@ -1090,7 +1090,7 @@ export const ContributionsScreen = ({ route, navigation, embedded = false, view 
           <TouchableOpacity style={styles.yearButton} onPress={() => setGenerateYear(String(parseInt(generateYear) - 1))}>
             <ArrowLeft2 size={18} color={COLORS.textPrimary} />
           </TouchableOpacity>
-          <Text style={styles.yearText}>{generateYear}</Text>
+          <AppText style={styles.yearText}>{generateYear}</AppText>
           <TouchableOpacity style={styles.yearButton} onPress={() => setGenerateYear(String(parseInt(generateYear) + 1))}>
             <ArrowRight2 size={18} color={COLORS.textPrimary} />
           </TouchableOpacity>
@@ -1098,7 +1098,7 @@ export const ContributionsScreen = ({ route, navigation, embedded = false, view 
         <View style={styles.monthGrid}>
           {MONTH_NAMES.map((m, index) => (
             <TouchableOpacity key={m} style={[styles.monthGridItem, generateMonthIndex === index && styles.monthGridItemActive]} onPress={() => setGenerateMonthIndex(index)}>
-              <Text style={[styles.monthGridText, generateMonthIndex === index && styles.monthGridTextActive]}>{m.substring(0, 3)}</Text>
+              <AppText style={[styles.monthGridText, generateMonthIndex === index && styles.monthGridTextActive]}>{m.substring(0, 3)}</AppText>
             </TouchableOpacity>
           ))}
         </View>
@@ -1130,18 +1130,18 @@ export const ContributionsScreen = ({ route, navigation, embedded = false, view 
               style={{ marginRight: SPACING.md }}
             />
             <View style={styles.editWhoText}>
-              <Text style={styles.editWhoName}>{editingContribution.member_name || 'Member'}</Text>
-              <Text style={styles.editWhoSub}>{editingContribution.month ? formatMonth(editingContribution.month) : ''}</Text>
+              <AppText style={styles.editWhoName}>{editingContribution.member_name || 'Member'}</AppText>
+              <AppText style={styles.editWhoSub}>{editingContribution.month ? formatMonth(editingContribution.month) : ''}</AppText>
             </View>
           </View>
         )}
         {!!editingContribution && isAdjusted(editingContribution) && (
           <View style={styles.editWarning}>
-            <Text style={styles.editWarningTitle}>Set by the settlement</Text>
-            <Text style={styles.editWarningText}>
+            <AppText style={styles.editWarningTitle}>Set by the settlement</AppText>
+            <AppText style={styles.editWarningText}>
               This amount is an advance repayment or a buyer top-up. If you edit it by hand,
               the next settlement of this month will overwrite it, and the member can be charged twice.
-            </Text>
+            </AppText>
           </View>
         )}
         <PremiumInput
@@ -1184,18 +1184,18 @@ export const ContributionsScreen = ({ route, navigation, embedded = false, view 
               <ActivityIndicator accessibilityLabel="Loading payment history" style={styles.histSpinner} color={COLORS.accent} />
             ) : activeHistory.error ? (
               <FormCard style={styles.emptyCard}>
-                <Text style={styles.emptyText}>Couldn’t load payment history</Text>
+                <AppText style={styles.emptyText}>Couldn’t load payment history</AppText>
                 <TouchableOpacity accessibilityRole="button" onPress={loadHistory} style={styles.retry}>
-                  <Text style={styles.retryText}>Retry</Text>
+                  <AppText style={styles.retryText}>Retry</AppText>
                 </TouchableOpacity>
               </FormCard>
             ) : historySection}
             {histMore && <ActivityIndicator accessibilityLabel="Loading more payments" style={styles.histSpinner} color={COLORS.accent} />}
             {!histMore && activeHistory?.remainingMonths?.length > 0 && (
               <TouchableOpacity accessibilityRole="button" onPress={() => loadMorePaid(true)} style={styles.retry}>
-                <Text style={styles.retryText}>
+                <AppText style={styles.retryText}>
                   {histMoreError ? 'Couldn’t load older payments. Retry' : 'Load older payments'}
-                </Text>
+                </AppText>
               </TouchableOpacity>
             )}
           </>

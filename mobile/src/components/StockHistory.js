@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { ArrowRight2 } from 'iconsax-react-native';
 
+import { AppText } from './AppText';
 import { CompanyLogo } from './CompanyLogo';
 import { formatDateDisplay } from './DatePickerField';
 import { StockAction, StockOverview, StockState, StockTabs, StocksSkeleton, stockReturnColor, stockStyles } from './StocksUI';
@@ -13,7 +14,7 @@ const FILTERS = [['all', 'All'], ['buy', 'Buys'], ['sell', 'Sells']];
 
 export const TransactionBadge = ({ sell }) => (
   <View style={[styles.badge, sell && styles.saleBadge]}>
-    <Text style={styles.badgeText}>{sell ? 'Sold' : 'Bought'}</Text>
+    <AppText style={styles.badgeText}>{sell ? 'Sold' : 'Bought'}</AppText>
   </View>
 );
 
@@ -37,14 +38,14 @@ const TransactionRow = ({ event, separated, onPress }) => {
       <View style={styles.body}>
         <View style={stockStyles.line}>
           <TransactionBadge sell={sell} />
-          <Text style={styles.name}>{name}</Text>
-          <Text style={[stockStyles.value, stockStyles.trailing]}>{amount}</Text>
+          <AppText style={styles.name}>{name}</AppText>
+          <AppText style={[stockStyles.value, stockStyles.trailing]}>{amount}</AppText>
         </View>
         <View style={stockStyles.line}>
-          <Text style={styles.meta}>{sharesLabel(event.quantity)} · {money(event.price)} per share</Text>
-          <Text style={[styles.meta, stockStyles.trailing]}>{date}</Text>
+          <AppText style={styles.meta}>{sharesLabel(event.quantity)} · {money(event.price)} per share</AppText>
+          <AppText style={[styles.meta, stockStyles.trailing]}>{date}</AppText>
         </View>
-        <Text style={styles.meta}>{event.buyer_name || 'Buying member not recorded'}</Text>
+        <AppText style={styles.meta}>{event.buyer_name || 'Buying member not recorded'}</AppText>
       </View>
       <ArrowRight2 size={14} color={COLORS.textSecondary} />
     </Pressable>
@@ -98,18 +99,18 @@ export const StockHistory = ({ transactions, failed, refreshing, onRefresh, onOp
       )}
       <View style={stockStyles.section}>
         <View style={styles.sectionHeader}>
-          <Text accessibilityRole="header" style={stockStyles.heading}>Transactions</Text>
+          <AppText accessibilityRole="header" style={stockStyles.heading}>Transactions</AppText>
           <StockAction label={refreshing ? 'Refreshing' : 'Refresh'} busy={refreshing} disabled={refreshing} onPress={onRefresh} />
         </View>
         {!!transactions.length && <StockTabs value={filter} onChange={setFilter} options={FILTERS} />}
         {hasLegacy && filter !== 'sell' && (
-          <Text style={stockStyles.muted}>Older partial purchases may appear in separate portions where the original lot wasn’t recorded.</Text>
+          <AppText style={stockStyles.muted}>Older partial purchases may appear in separate portions where the original lot wasn’t recorded.</AppText>
         )}
         {groups.length ? groups.map(([month, events]) => (
           <View key={month} style={styles.month}>
-            <Text accessibilityRole="header" style={styles.monthLabel}>
+            <AppText accessibilityRole="header" style={styles.monthLabel}>
               {new Date(`${month}-01T12:00:00Z`).toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' })}
-            </Text>
+            </AppText>
             <View style={stockStyles.grouped}>
               {events.map((event, i) => <TransactionRow key={`${event.type}-${event.id}`} event={event} separated={i > 0} onPress={() => onOpen(event)} />)}
             </View>

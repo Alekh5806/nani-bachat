@@ -1,10 +1,11 @@
 import React, { useId, useMemo, useState } from 'react';
-import { PanResponder, Platform, Pressable, Text, View } from 'react-native';
+import { PanResponder, Platform, Pressable, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Line, Path, Stop } from 'react-native-svg';
 import { AppIcon } from './Icon';
 import { COLORS, RADIUS, SPACING, TYPE, themedStyles } from '../theme/colors';
 import { fmtFull } from '../utils/currency';
 import { chartGeometry, dateLabel } from '../utils/portfolioHistory';
+import { AppText } from './AppText';
 
 const INSET = 8;
 
@@ -35,7 +36,7 @@ export function GrowthChart({ data = [], height = 96 }) {
     });
   }, [points]);
 
-  if (!point) return <Text style={styles.empty}>No snapshots in this period.</Text>;
+  if (!point) return <AppText style={styles.empty}>No snapshots in this period.</AppText>;
 
   // Smooth curve through the points (Catmull-Rom converted to cubic Beziers).
   const line = points.map((point, i) => {
@@ -64,8 +65,8 @@ export function GrowthChart({ data = [], height = 96 }) {
       <View style={styles.readout}>
         {data.length > 1 && moveButton(-1, 'Previous day', 'chevron-back')}
         <View style={styles.readoutText} accessibilityLiveRegion="polite">
-          <Text style={styles.date}>{dateLabel(point.date)}</Text>
-          <Text style={styles.amount}>{fmtFull(point.value)}</Text>
+          <AppText style={styles.date}>{dateLabel(point.date)}</AppText>
+          <AppText style={styles.amount}>{fmtFull(point.value)}</AppText>
         </View>
         {data.length > 1 && moveButton(1, 'Next day', 'chevron-forward')}
       </View>
@@ -94,8 +95,8 @@ export function GrowthChart({ data = [], height = 96 }) {
         </View>
       </View>
       {data.length > 1 && <View style={styles.axis}>
-        <Text style={styles.date}>{dateLabel(data[0].date)}</Text>
-        <Text style={[styles.date, styles.endDate]}>{dateLabel(data[data.length - 1].date)}</Text>
+        <AppText style={styles.date}>{dateLabel(data[0].date)}</AppText>
+        <AppText style={[styles.date, styles.endDate]}>{dateLabel(data[data.length - 1].date)}</AppText>
       </View>}
     </View>
   );

@@ -4,13 +4,14 @@
  * clear of the floating tab bar: bar height + its distance from the bottom + a gap.
  */
 import React, { createContext, useContext } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SPACING } from '../theme/colors';
 
 export const TAB_BAR_HEIGHT = 64;
 export const TabBarHeightContext = createContext(TAB_BAR_HEIGHT);
-export const getTabBarOffset = (bottomInset) => Math.max(bottomInset, 12);
+// Android draws behind system navigation. Keep the same gutter above it as on web.
+export const getTabBarOffset = (bottomInset) => Platform.OS === 'android' ? bottomInset + 12 : Math.max(bottomInset, 12);
 
 export const TabBarSpacer = () => {
   const insets = useSafeAreaInsets();

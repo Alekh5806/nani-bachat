@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { AppState, Pressable, Text, View } from 'react-native';
+import { AppState, Pressable, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 
 import { fetchNseQuote } from '../services/nseQuotes';
 import { COLORS, SPACING, TYPE, themedStyles } from '../theme/colors';
 import { GlassCard } from './GlassCard';
+import { AppText as Text } from './AppText';
 
 const REFRESH_INTERVAL_MS = 60000;
 const REQUEST_TIMEOUT_MS = 15000;

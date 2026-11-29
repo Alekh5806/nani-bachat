@@ -1,8 +1,10 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { AppState, Text, TextInput, View, Pressable, useWindowDimensions } from 'react-native';
+import { AppState, View, Pressable } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { ArrowDown2, SearchNormal1 } from 'iconsax-react-native';
 
+import { useAppWindowDimensions } from '../theme/useAppWindowDimensions';
+import { AppText, AppTextInput } from './AppText';
 import { usePortfolioStore } from '../store/portfolioStore';
 import { COLORS, SPACING, TYPE, themedStyles } from '../theme/colors';
 import { hasNumber, money, percent, returnRate, returnText } from '../utils/stockDisplay';
@@ -70,7 +72,7 @@ export const StockHoldings = ({ summary, failed, prices, onOpen, onAdd, onNews, 
   const [sort, setSort] = useState(SORTS[0]);
   const [chooseSort, setChooseSort] = useState(false);
   const [sectionWidth, setSectionWidth] = useState(0);
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useAppWindowDimensions();
 
   const visible = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -134,13 +136,14 @@ export const StockHoldings = ({ summary, failed, prices, onOpen, onAdd, onNews, 
       </StockOverview>
       <View style={stockStyles.section} onLayout={({ nativeEvent }) => setSectionWidth(nativeEvent.layout.width)}>
         <View style={styles.sectionHeader}>
-          <Text accessibilityRole="header" style={stockStyles.heading}>Holdings ({holdings.length})</Text>
+          <AppText accessibilityRole="header" style={stockStyles.heading}>Holdings ({holdings.length})</AppText>
           {!!onNews && <StockAction label="Stock news" onPress={onNews} />}
         </View>
         <View style={[styles.controls, stacked && styles.stacked]}>
           <View style={styles.searchBox}>
             <SearchNormal1 size={17} color={COLORS.textSecondary} />
-            <TextInput
+            <AppTextInput
+              variant="inputText"
               accessibilityLabel="Search holdings"
               placeholder="Search name or symbol"
               keyboardAppearance={COLORS.isDark ? 'dark' : 'light'}
@@ -181,8 +184,8 @@ export const StockHoldings = ({ summary, failed, prices, onOpen, onAdd, onNews, 
             <Pressable key={item[0]} accessibilityRole="radio" accessibilityState={{ checked: item[0] === sort[0] }}
               onPress={() => { setSort(item); setChooseSort(false); }}
               style={({ pressed }) => [styles.option, pressed && stockStyles.pressed]}>
-              <Text style={styles.optionLabel}>{item[1]}</Text>
-              {item[0] === sort[0] && <Text style={stockStyles.value}>✓</Text>}
+              <AppText style={styles.optionLabel}>{item[1]}</AppText>
+              {item[0] === sort[0] && <AppText style={stockStyles.value}>✓</AppText>}
             </Pressable>
           ))}
         </View>
@@ -199,7 +202,7 @@ const styles = themedStyles(() => ({
     flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: SPACING.sm, paddingHorizontal: SPACING.md,
     minHeight: 48, backgroundColor: COLORS.inputBg, borderColor: COLORS.inputBorder, borderWidth: 1, borderRadius: 10,
   },
-  search: { ...TYPE.inputText, flex: 1, minWidth: 0, minHeight: 46, color: COLORS.textPrimary },
+  search: { flex: 1, minWidth: 0, minHeight: 46, color: COLORS.textPrimary },
   sort: { backgroundColor: COLORS.surface, borderRadius: 10 },
   choices: { marginTop: SPACING.md },
   option: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: SPACING.sm, minHeight: 48 },

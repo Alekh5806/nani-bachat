@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
 import { ArrowRight2 } from 'iconsax-react-native';
 import { UserAvatar } from './UserAvatar';
 import { COLORS, RADIUS, SPACING, themedStyles, TYPE } from '../theme/colors';
+import { AppText } from './AppText';
 
 export const MemberRow = ({ member, isSelf, divided, onPress }) => {
   const status = [member.role === 'admin' && 'Admin', isSelf && 'You'].filter(Boolean).join(' · ');
@@ -17,11 +18,11 @@ export const MemberRow = ({ member, isSelf, divided, onPress }) => {
       <UserAvatar person={member} size={40} style={styles.avatar} />
       <View style={[styles.body, divided && styles.divided]}>
         <View style={styles.info}>
-          <Text style={styles.name}>{member.name}</Text>
+          <AppText style={styles.name}>{member.name}</AppText>
           {!!(member.phone || status) && (
             <View style={styles.metadata}>
-              {!!member.phone && <Text style={styles.phone}>{member.phone}</Text>}
-              {!!status && <Text style={styles.badge}>{status}</Text>}
+              {!!member.phone && <AppText style={styles.phone}>{member.phone}</AppText>}
+              {!!status && <AppText style={styles.badge}>{status}</AppText>}
             </View>
           )}
         </View>

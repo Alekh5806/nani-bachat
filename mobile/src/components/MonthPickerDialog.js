@@ -9,10 +9,11 @@
  * onSelect gets 'YYYY-MM', or null for all months.
  */
 import React, { useState, useEffect } from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
 import { DialogCard } from './DialogCard';
 import { ArrowLeft2, ArrowRight2 } from 'iconsax-react-native';
 import { COLORS, SPACING, RADIUS, themedStyles, TYPE } from '../theme/colors';
+import { AppText } from './AppText';
 
 const SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -42,7 +43,7 @@ export const MonthPickerDialog = ({ visible, title = 'Select month', value, enab
         >
           <ArrowLeft2 size={18} color={COLORS.textPrimary} />
         </Pressable>
-        <Text style={styles.yearText}>{year}</Text>
+        <AppText style={styles.yearText}>{year}</AppText>
         <Pressable
           onPress={() => setYear((y) => y + 1)}
           disabled={year >= maxYear}
@@ -65,7 +66,7 @@ export const MonthPickerDialog = ({ visible, title = 'Select month', value, enab
               onPress={() => { onSelect(key); onClose(); }}
               style={[styles.cell, active && styles.cellActive, !enabled && styles.disabled]}
             >
-              <Text style={[styles.cellText, active && styles.cellTextActive]}>{name}</Text>
+              <AppText style={[styles.cellText, active && styles.cellTextActive]}>{name}</AppText>
             </Pressable>
           );
         })}

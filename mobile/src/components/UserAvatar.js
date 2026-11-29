@@ -4,9 +4,10 @@
  * first letter on the member's colour when none is chosen.
  */
 import React from 'react';
-import { View, Text, Image } from 'react-native';
+import { View, Image } from 'react-native';
 import { AVATARS } from '../utils/avatars';
 import { COLORS, TYPE, themedStyles } from '../theme/colors';
+import { AppText as Text } from './AppText';
 
 const avatarLuminance = (color) => {
   if (!/^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(color)) return null;

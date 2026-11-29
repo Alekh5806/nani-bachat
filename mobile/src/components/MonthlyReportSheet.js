@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, View } from 'react-native';
 import { ArrowRight2, DocumentDownload, ExportSquare, Share } from 'iconsax-react-native';
 import Toast from 'react-native-toast-message';
 import { WebView } from 'react-native-webview';
@@ -11,6 +11,7 @@ import {
 } from '../services/reportFile';
 import { useAuthStore } from '../store/authStore';
 import { COLORS, RADIUS, SPACING, TYPE, themedStyles } from '../theme/colors';
+import { AppText as Text } from './AppText';
 
 const INLINE_PREVIEW = Platform.OS === 'ios';
 

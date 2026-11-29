@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  ActivityIndicator, FlatList, Platform, Pressable, SectionList, Text, TextInput, View,
+  ActivityIndicator, FlatList, Platform, Pressable, SectionList, View,
   useWindowDimensions,
 } from 'react-native';
 import {
@@ -14,6 +14,7 @@ import { ScreenHeader } from '../components/ScreenHeader';
 import { TabBarSpacer } from '../components/TabBarSpacer';
 import { usePortfolioNews } from '../services/usePortfolioNews';
 import { COLORS, RADIUS, SPACING, TYPE, themedStyles } from '../theme/colors';
+import { AppText, AppTextInput } from '../components/AppText';
 
 const UPCOMING_PREVIEW = 3;
 const IS_WEB = Platform.OS === 'web';
@@ -42,11 +43,11 @@ function CompanyPicker({ stocks, symbol, onPick, onClose }) {
           </View>
         )}
         <View style={styles.grow}>
-          <Text style={styles.headline}>{stock?.name ?? 'All holdings'}</Text>
+          <AppText style={styles.headline}>{stock?.name ?? 'All holdings'}</AppText>
           {stock && (
-            <Text style={styles.meta}>
+            <AppText style={styles.meta}>
               {stock.symbol}{stock.active ? '' : ' · Sold holding'}
-            </Text>
+            </AppText>
           )}
         </View>
         {selected && <TickCircle size={18} color={COLORS.accent} variant="Bold" />}
@@ -58,7 +59,7 @@ function CompanyPicker({ stocks, symbol, onPick, onClose }) {
     <DialogCard visible title="Filter by holding" onDismiss={onClose} scrollBody={false}>
       <View style={styles.search}>
         <SearchNormal1 size={16} color={COLORS.textSecondary} />
-        <TextInput
+        <AppTextInput
           accessibilityLabel="Search companies"
           placeholder="Search company or ticker"
           keyboardAppearance={COLORS.isDark ? 'dark' : 'light'}
@@ -77,7 +78,7 @@ function CompanyPicker({ stocks, symbol, onPick, onClose }) {
         keyExtractor={(stock) => stock.symbol}
         renderItem={({ item }) => renderOption(item)}
         keyboardShouldPersistTaps="handled"
-        ListEmptyComponent={<Text style={styles.noResults}>No companies match your search.</Text>}
+        ListEmptyComponent={<AppText style={styles.noResults}>No companies match your search.</AppText>}
       />
     </DialogCard>
   );
@@ -97,12 +98,12 @@ function NewsRow({ item, upcoming, last, asOf, onPress }) {
     >
       <CompanyLogo symbol={item.symbol} name={item.company} />
       <View style={styles.rowText}>
-        <Text style={styles.company}>{item.company}</Text>
-        <Text style={styles.headline}>{item.title}</Text>
-        <Text style={styles.meta}>
-          <Text style={upcoming ? styles.upcomingDate : undefined}>{dateText}</Text>
+        <AppText style={styles.company}>{item.company}</AppText>
+        <AppText style={styles.headline}>{item.title}</AppText>
+        <AppText style={styles.meta}>
+          <AppText style={upcoming ? styles.upcomingDate : undefined}>{dateText}</AppText>
           {' · '}{item.source}
-        </Text>
+        </AppText>
       </View>
       <ArrowRight2 size={15} color={COLORS.textMuted} />
     </Pressable>
@@ -115,14 +116,14 @@ function Notice({ title, message, onRetry }) {
       <InfoCircle size={19} color={COLORS.textSecondary} />
       <View style={styles.grow} aria-live="polite">
         <View style={styles.noticeHeader}>
-          <Text style={styles.noticeTitle}>{title}</Text>
+          <AppText style={styles.noticeTitle}>{title}</AppText>
           {onRetry && (
             <Pressable accessibilityRole="button" onPress={onRetry} style={styles.textButton}>
-              <Text style={styles.action}>Retry</Text>
+              <AppText style={styles.action}>Retry</AppText>
             </Pressable>
           )}
         </View>
-        <Text style={styles.message}>{message}</Text>
+        <AppText style={styles.message}>{message}</AppText>
       </View>
     </View>
   );
@@ -193,29 +194,27 @@ export function StockNewsScreen({ navigation }) {
             style={({ pressed }) => [styles.filter, pressed && styles.pressed]}
           >
             <Element3 size={17} color={stock ? COLORS.accent : COLORS.textSecondary} />
-            <Text numberOfLines={1} style={styles.filterText}>{stock?.name ?? 'All holdings'}</Text>
+            <AppText numberOfLines={1} style={styles.filterText}>{stock?.name ?? 'All holdings'}</AppText>
             <ArrowDown2 size={14} color={COLORS.textSecondary} />
           </Pressable>
           {stock && (
             <Pressable accessibilityRole="button" onPress={() => chooseCompany(null)} style={styles.textButton}>
-              <Text style={styles.action}>Clear</Text>
+              <AppText style={styles.action}>Clear</AppText>
             </Pressable>
           )}
-          {IS_WEB && (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Refresh news"
-              aria-busy={pending === 'feed'}
-              disabled={Boolean(pending)}
-              onPress={refresh}
-              style={({ pressed }) => [styles.refresh, pressed && styles.pressed]}
-            >
-              {pending === 'feed' ? <ActivityIndicator size="small" color={COLORS.accent} /> : (
-                <Refresh2 size={17} color={COLORS.textSecondary} />
-              )}
-              <Text style={styles.action}>Refresh</Text>
-            </Pressable>
-          )}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Refresh news"
+            aria-busy={pending === 'feed'}
+            disabled={Boolean(pending)}
+            onPress={refresh}
+            style={({ pressed }) => [styles.refresh, pressed && styles.pressed]}
+          >
+            {pending === 'feed' ? <ActivityIndicator size="small" color={COLORS.accent} /> : (
+              <Refresh2 size={17} color={COLORS.textSecondary} />
+            )}
+            <AppText style={styles.action}>Refresh</AppText>
+          </Pressable>
         </View>
       </View>
       <SectionList
@@ -251,7 +250,7 @@ export function StockNewsScreen({ navigation }) {
         )}
         renderSectionHeader={({ section }) => (
           <View style={styles.sectionHeader}>
-            <Text accessibilityRole="header" style={styles.sectionTitle}>{section.title}</Text>
+            <AppText accessibilityRole="header" style={styles.sectionTitle}>{section.title}</AppText>
             {section.key === 'upcoming' && upcoming.length > UPCOMING_PREVIEW && (
               <Pressable
                 accessibilityRole="button"
@@ -260,7 +259,7 @@ export function StockNewsScreen({ navigation }) {
                 onPress={() => setExpanded((value) => !value)}
                 style={styles.textButton}
               >
-                <Text style={styles.action}>{expanded ? 'Show less' : 'See all'}</Text>
+                <AppText style={styles.action}>{expanded ? 'Show less' : 'See all'}</AppText>
               </Pressable>
             )}
           </View>
@@ -282,7 +281,7 @@ export function StockNewsScreen({ navigation }) {
         }}
         renderSectionFooter={({ section }) => {
           if (section.key !== 'recent') return null;
-          if (!section.data.length) return <Text style={styles.quiet}>{quietMessage}</Text>;
+          if (!section.data.length) return <AppText style={styles.quiet}>{quietMessage}</AppText>;
           if (!feed.next_cursor) return null;
           return (
             <Pressable
@@ -293,9 +292,9 @@ export function StockNewsScreen({ navigation }) {
               style={({ pressed }) => [styles.more, pressed && styles.pressed]}
             >
               {pending === 'more' && <ActivityIndicator size="small" color={COLORS.accent} />}
-              <Text style={styles.action}>
+              <AppText style={styles.action}>
                 {error === 'more' ? 'Retry loading older updates' : 'Load older updates'}
-              </Text>
+              </AppText>
             </Pressable>
           );
         }}

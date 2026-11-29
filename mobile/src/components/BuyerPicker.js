@@ -4,11 +4,12 @@
  * and opens a dialog with the member list. Used by the Add and Edit purchase forms.
  */
 import React, { useState } from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
 import { DialogCard } from './DialogCard';
 import { ArrowDown2, TickCircle } from 'iconsax-react-native';
 import { UserAvatar } from './UserAvatar';
 import { COLORS, SPACING, RADIUS, themedStyles, TYPE } from '../theme/colors';
+import { AppText } from './AppText';
 
 export const BuyerPicker = ({ members, value, onChange, error, readOnly = false, label = 'Buyer' }) => {
   const [open, setOpen] = useState(false);
@@ -16,7 +17,7 @@ export const BuyerPicker = ({ members, value, onChange, error, readOnly = false,
 
   return (
     <View style={styles.wrap}>
-      <Text style={styles.label}>{label}</Text>
+      <AppText style={styles.label}>{label}</AppText>
 
       <Pressable
         accessibilityRole="button"
@@ -29,14 +30,14 @@ export const BuyerPicker = ({ members, value, onChange, error, readOnly = false,
         {selected ? (
           <>
             <UserAvatar person={selected} size={32} style={styles.avatar} />
-            <Text style={styles.name}>{selected.name}</Text>
+            <AppText style={styles.name}>{selected.name}</AppText>
           </>
         ) : (
-          <Text style={styles.placeholder}>{readOnly ? 'Not recorded' : 'Select buyer'}</Text>
+          <AppText style={styles.placeholder}>{readOnly ? 'Not recorded' : 'Select buyer'}</AppText>
         )}
         {!readOnly && <ArrowDown2 size={18} color={COLORS.textSecondary} />}
       </Pressable>
-      {!!error && <Text style={styles.error} accessibilityLiveRegion="polite">{error}</Text>}
+      {!!error && <AppText style={styles.error} accessibilityLiveRegion="polite">{error}</AppText>}
 
       <DialogCard visible={open} title="Select buyer" onDismiss={() => setOpen(false)}>
         <View style={styles.list}>
@@ -54,7 +55,7 @@ export const BuyerPicker = ({ members, value, onChange, error, readOnly = false,
                 ]}
               >
                 <UserAvatar person={member} size={40} style={styles.avatar} />
-                <Text style={styles.rowName}>{member.name}</Text>
+                <AppText style={styles.rowName}>{member.name}</AppText>
                 {active && <TickCircle size={18} color={COLORS.accent} variant="Bold" />}
               </Pressable>
             );

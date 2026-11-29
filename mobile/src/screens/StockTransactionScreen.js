@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
 
@@ -15,6 +15,7 @@ import { usePortfolioStore } from '../store/portfolioStore';
 import { SPACING } from '../theme/colors';
 import { shortName } from '../utils/names';
 import { money, returnRate, returnText, sharesLabel, tickerLabel } from '../utils/stockDisplay';
+import { AppText as Text } from '../components/AppText';
 
 export const StockTransactionScreen = ({ route, navigation }) => {
   const initial = route.params.event;

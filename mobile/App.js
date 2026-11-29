@@ -21,6 +21,7 @@ import { toastConfig } from './src/config/toastConfig';
 import { DialogHost } from './src/components/DialogHost';
 import { COLORS, themedStyles } from './src/theme/colors';
 import { useThemeStore } from './src/store/themeStore';
+import { useTextSizeStore } from './src/store/textSizeStore';
 import { FONT_ASSETS, fontFamilyFor } from './src/theme/fonts';
 import { loadPortfolioCache } from './src/store/portfolioStore';
 import {
@@ -78,6 +79,10 @@ export default function App() {
   const navState = useRef();
 
   useEffect(() => {
+    if (fontError) console.error('Could not load the app fonts', fontError);
+  }, [fontError]);
+
+  useEffect(() => {
     const subscription = Appearance.addChangeListener(() => {
       const { preference, setPreference } = useThemeStore.getState();
       if (preference === 'system') setPreference('system', false);
@@ -108,7 +113,7 @@ export default function App() {
           // A broken saved state just means we start at Home.
         }
       }
-      await Promise.all([loadToken(), loadPortfolioCache()]);
+      await Promise.all([loadToken(), loadPortfolioCache(), useTextSizeStore.getState().load()]);
       setAppReady(true);
     };
     init();

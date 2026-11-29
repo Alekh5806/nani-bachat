@@ -1,5 +1,5 @@
 import React from 'react';
-import { Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView, View } from 'react-native';
 import { ExportSquare } from 'iconsax-react-native';
 
 import { CompanyLogo } from '../components/CompanyLogo';
@@ -9,6 +9,7 @@ import { TabBarSpacer } from '../components/TabBarSpacer';
 import { Alert } from '../utils/alert';
 import { fmtFull } from '../utils/currency';
 import { COLORS, RADIUS, SPACING, TYPE, themedStyles } from '../theme/colors';
+import { AppText } from '../components/AppText';
 
 function SourceLink({ label, url, primary }) {
   if (!url?.startsWith('https://')) return null;
@@ -22,7 +23,7 @@ function SourceLink({ label, url, primary }) {
       accessibilityRole="link"
       style={({ pressed }) => [styles.link, primary ? styles.primary : styles.secondaryLink, pressed && styles.pressed]}
     >
-      <Text style={[styles.linkText, primary && styles.primaryText]}>{label}</Text>
+      <AppText style={[styles.linkText, primary && styles.primaryText]}>{label}</AppText>
       <ExportSquare size={17} color={primary ? COLORS.onAccent : COLORS.accent} />
     </Pressable>
   );
@@ -32,8 +33,8 @@ function DetailRow({ label, value }) {
   if (value == null) return null;
   return (
     <View style={styles.detailRow}>
-      <Text style={styles.detailLabel}>{label}</Text>
-      <Text style={styles.detailValue}>{value}</Text>
+      <AppText style={styles.detailLabel}>{label}</AppText>
+      <AppText style={styles.detailValue}>{value}</AppText>
     </View>
   );
 }
@@ -44,7 +45,7 @@ function DividendDetails({ item }) {
   });
   return (
     <>
-      <Text accessibilityRole="header" style={styles.sectionTitle}>Dividend details</Text>
+      <AppText accessibilityRole="header" style={styles.sectionTitle}>Dividend details</AppText>
       <View style={styles.card}>
         <DetailRow label="Ex-date" value={formatDateDisplay(item.date)} />
         <DetailRow label="Record date" value={item.record_date && formatDateDisplay(item.record_date)} />
@@ -58,7 +59,7 @@ function DividendDetails({ item }) {
         />
         {Number(item.received) > 0 && <DetailRow label="Recorded with a payment date" value={fmtFull(item.received)} />}
         {Number(item.undated) > 0 && <DetailRow label="Recorded without a payment date" value={fmtFull(item.undated)} />}
-        {item.projected && <Text style={styles.note}>Based on shares currently recorded in the pool.</Text>}
+        {item.projected && <AppText style={styles.note}>Based on shares currently recorded in the pool.</AppText>}
       </View>
     </>
   );
@@ -80,16 +81,16 @@ export function StockNewsDetailScreen({ navigation, route }) {
             <View style={styles.identity}>
               <CompanyLogo symbol={item.symbol} name={item.company} />
               <View style={styles.identityText}>
-                <Text style={styles.company}>{item.company}</Text>
-                <Text style={styles.meta}>{item.symbol}{item.active ? '' : ' · Sold holding'}</Text>
+                <AppText style={styles.company}>{item.company}</AppText>
+                <AppText style={styles.meta}>{item.symbol}{item.active ? '' : ' · Sold holding'}</AppText>
               </View>
             </View>
-            <Text accessibilityRole="header" style={styles.title}>{item.title}</Text>
-            <Text style={styles.meta}>
+            <AppText accessibilityRole="header" style={styles.title}>{item.title}</AppText>
+            <AppText style={styles.meta}>
               {item.kind === 'Dividend'
                 ? item.source
                 : `${item.source} · ${item.display_date_label} ${formatDateDisplay(item.display_date)}`}
-            </Text>
+            </AppText>
             {item.kind === 'Dividend' && <DividendDetails item={item} />}
             <View style={styles.links}>
               <SourceLink label={filing ? 'Open original filing' : 'View original source'} url={item.url} primary />
@@ -97,7 +98,7 @@ export function StockNewsDetailScreen({ navigation, route }) {
             </View>
           </>
         ) : (
-          <Text style={styles.meta}>This update is unavailable.</Text>
+          <AppText style={styles.meta}>This update is unavailable.</AppText>
         )}
         <TabBarSpacer />
       </ScrollView>

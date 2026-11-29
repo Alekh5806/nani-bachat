@@ -5,12 +5,13 @@
  * Controlled: value is an avatar key like 'avatar-3', or '' for "pick for me".
  */
 import React, { useState } from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
 import { DialogCard } from './DialogCard';
 import { ArrowDown2, Shuffle } from 'iconsax-react-native';
 import { UserAvatar } from './UserAvatar';
 import { AVATAR_KEYS } from '../utils/avatars';
 import { COLORS, SPACING, RADIUS, themedStyles, TYPE } from '../theme/colors';
+import { AppText as Text } from './AppText';
 
 export const AvatarSelect = ({ value, onChange, label = 'Avatar' }) => {
   const [open, setOpen] = useState(false);

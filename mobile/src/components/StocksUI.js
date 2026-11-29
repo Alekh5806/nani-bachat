@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 import { InfoCircle, Refresh2 } from 'iconsax-react-native';
 
+import { useAppWindowDimensions } from '../theme/useAppWindowDimensions';
+import { AppText } from './AppText';
 import { COLORS, RADIUS, SPACING, TYPE, themedStyles } from '../theme/colors';
 import { priceStatus } from '../utils/stockDisplay';
 import { AmountText } from './AmountText';
@@ -25,7 +27,7 @@ export const StockAction = ({ label, onPress, disabled, primary, danger, icon, b
     ]}
   >
     {busy ? <ActivityIndicator size="small" color={COLORS.textSecondary} /> : icon}
-    <Text style={[stockStyles.actionText, primary && stockStyles.onAccent, danger && { color: COLORS.loss }]}>{label}</Text>
+    <AppText style={[stockStyles.actionText, primary && stockStyles.onAccent, danger && { color: COLORS.loss }]}>{label}</AppText>
   </Pressable>
 );
 
@@ -42,7 +44,7 @@ export const StockTabs = ({ value, onChange, options }) => (
           pressed && stockStyles.pressed, focused && stockStyles.focused,
         ]}
       >
-        <Text style={[stockStyles.tabLabel, value === key && stockStyles.selectedLabel]}>{title}</Text>
+        <AppText style={[stockStyles.tabLabel, value === key && stockStyles.selectedLabel]}>{title}</AppText>
       </Pressable>
     ))}
   </View>
@@ -52,8 +54,8 @@ export const StockFields = ({ rows }) => (
   <View>
     {rows.map(({ label, value, color, metadata }) => (
       <View key={label} style={[stockStyles.line, stockStyles.field]}>
-        <Text style={stockStyles.fieldLabel}>{label}</Text>
-        <Text style={[metadata ? stockStyles.meta : stockStyles.fieldValue, stockStyles.trailing, color && { color }]}>{value}</Text>
+        <AppText style={stockStyles.fieldLabel}>{label}</AppText>
+        <AppText style={[metadata ? stockStyles.meta : stockStyles.fieldValue, stockStyles.trailing, color && { color }]}>{value}</AppText>
       </View>
     ))}
   </View>
@@ -62,7 +64,7 @@ export const StockFields = ({ rows }) => (
 export const StockOverview = ({ label, value, rows, description, note, children }) => {
   const [showInfo, setShowInfo] = useState(false);
   const [headerWidth, setHeaderWidth] = useState(0);
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useAppWindowDimensions();
   // Leave enough room for the full balance alongside the info control.
   const balanceWidth = 214 * Math.max(1, fontScale);
   const fullWidthBalance = !!description && headerWidth < balanceWidth + INFO_SIZE + SPACING.sm;
@@ -71,7 +73,7 @@ export const StockOverview = ({ label, value, rows, description, note, children 
     <View style={stockStyles.overview}>
       <View style={stockStyles.overviewHeader} onLayout={({ nativeEvent }) => setHeaderWidth(nativeEvent.layout.width)}>
         <View style={stockStyles.overviewLead}>
-          <Text style={stockStyles.fieldLabel}>{label}</Text>
+          <AppText style={stockStyles.fieldLabel}>{label}</AppText>
           {!fullWidthBalance && balance}
         </View>
         {!!description && (
@@ -83,7 +85,7 @@ export const StockOverview = ({ label, value, rows, description, note, children 
       </View>
       {fullWidthBalance && balance}
       {!!rows?.length && <View style={stockStyles.overviewFields}><StockFields rows={rows} /></View>}
-      {!!note && <Text style={stockStyles.muted}>{note}</Text>}
+      {!!note && <AppText style={stockStyles.muted}>{note}</AppText>}
       {children}
       {!!description && <DialogCard visible={showInfo} title="Stock returns" message={description} onDismiss={() => setShowInfo(false)} />}
     </View>
@@ -93,9 +95,9 @@ export const StockOverview = ({ label, value, rows, description, note, children 
 export const StockPriceStatus = ({ holdings, refreshing, onRefresh, failure }) => (
   <View style={stockStyles.statusBlock}>
     <View style={stockStyles.statusLine}>
-      <Text style={[stockStyles.meta, stockStyles.statusText]} accessibilityLiveRegion="polite">
+      <AppText variant="caption" style={stockStyles.statusText} accessibilityLiveRegion="polite">
         {priceStatus(holdings) || 'Quote time unavailable'}
-      </Text>
+      </AppText>
       <View style={stockStyles.statusAction}>
         <StockAction
           label={refreshing ? 'Refreshing' : 'Refresh'}
@@ -106,14 +108,14 @@ export const StockPriceStatus = ({ holdings, refreshing, onRefresh, failure }) =
         />
       </View>
     </View>
-    {!!failure && <Text style={stockStyles.muted} accessibilityLiveRegion="polite">{failure}</Text>}
+    {!!failure && <AppText style={stockStyles.muted} accessibilityLiveRegion="polite">{failure}</AppText>}
   </View>
 );
 
 export const StockState = ({ title, description, action, onPress }) => (
   <View style={stockStyles.state}>
-    <Text accessibilityRole="header" style={stockStyles.heading}>{title}</Text>
-    <Text style={stockStyles.muted}>{description}</Text>
+    <AppText accessibilityRole="header" style={stockStyles.heading}>{title}</AppText>
+    <AppText style={stockStyles.muted}>{description}</AppText>
     {!!action && <StockAction label={action} onPress={onPress} />}
   </View>
 );
@@ -160,8 +162,8 @@ export const stockStyles = themedStyles(() => ({
   section: { marginTop: SPACING.xl, gap: SPACING.sm },
   statusBlock: { gap: SPACING.xs },
   statusLine: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: SPACING.sm },
-  statusText: { flexBasis: 140, flexGrow: 1, flexShrink: 1, maxWidth: '100%' },
-  statusAction: { maxWidth: '100%', marginLeft: 'auto' },
+  statusText: { color: COLORS.textSecondary, flexBasis: 140, flexGrow: 1, flexShrink: 1, minWidth: 0, maxWidth: '100%' },
+  statusAction: { maxWidth: '100%', marginLeft: 'auto', flexShrink: 0 },
   tabs: {
     flexDirection: 'row', padding: SPACING.xs, gap: SPACING.xs, backgroundColor: COLORS.surface,
     borderRadius: RADIUS.lg, marginBottom: SPACING.md,

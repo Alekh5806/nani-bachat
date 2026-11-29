@@ -3,9 +3,10 @@
  * Solid buttons use a dedicated fill with a readable label.
  */
 import React from 'react';
-import { View, Text, Pressable, ActivityIndicator } from 'react-native';
+import { View, Pressable, ActivityIndicator } from 'react-native';
 import { Icon } from './Icon';
 import { COLORS, RADIUS, SPACING, themedStyles, TYPE } from '../theme/colors';
+import { AppText } from './AppText';
 
 export const PremiumButton = ({
   title,
@@ -64,7 +65,7 @@ export const PremiumButton = ({
                 style={styles.icon}
               />
             )}
-            <Text
+            <AppText
               style={[
                 styles.text,
                 !onSolid && styles.textOnDark,
@@ -74,7 +75,7 @@ export const PremiumButton = ({
               ]}
             >
               {title}
-            </Text>
+            </AppText>
           </>
         )}
       </View>

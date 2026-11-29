@@ -5,10 +5,11 @@
  * and FormLabel for the small title above a group.
  */
 import React from 'react';
-import { View, Text, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { ScreenHeader } from './ScreenHeader';
 import { TabBarSpacer } from './TabBarSpacer';
 import { COLORS, SPACING, RADIUS, themedStyles, TYPE } from '../theme/colors';
+import { AppText } from './AppText';
 
 export const FormScreen = ({ title, subtitle, onBack, children }) => (
   <View style={styles.container}>
@@ -33,7 +34,7 @@ export const FormCard = ({ style, children }) => (
 );
 
 export const FormLabel = ({ children, style }) => (
-  <Text style={[styles.label, style]}>{children}</Text>
+  <AppText style={[styles.label, style]}>{children}</AppText>
 );
 
 const styles = themedStyles(() => ({

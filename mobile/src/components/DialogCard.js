@@ -14,11 +14,13 @@
  */
 import React from 'react';
 import {
-  ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text,
-  View, useWindowDimensions,
+  ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet,
+  View,
 } from 'react-native';
 import { Add } from 'iconsax-react-native';
 import { COLORS, SPACING, RADIUS, themedStyles, TYPE } from '../theme/colors';
+import { AppText } from './AppText';
+import { useAppWindowDimensions } from '../theme/useAppWindowDimensions';
 
 const DialogButton = ({ button, primary }) => {
   const danger = button.color === COLORS.loss;
@@ -39,13 +41,13 @@ const DialogButton = ({ button, primary }) => {
     >
       {button.loading
         ? <ActivityIndicator size="small" color={textColor} />
-        : <Text style={[styles.buttonText, { color: textColor }]}>{button.text}</Text>}
+        : <AppText style={[styles.buttonText, { color: textColor }]}>{button.text}</AppText>}
     </Pressable>
   );
 };
 
 export const DialogCard = ({ visible, title, message, buttons = [], onDismiss, children, scrollBody = true }) => {
-  const { width, fontScale } = useWindowDimensions();
+  const { width, fontScale } = useAppWindowDimensions();
   const contentWidth = Math.min(width - SPACING.xl * 2, 360) - SPACING.xl * 2;
   const stackActions = buttons.length > 1 &&
     contentWidth < buttons.length * 112 * Math.max(1, fontScale) + (buttons.length - 1) * SPACING.md;
@@ -58,7 +60,7 @@ export const DialogCard = ({ visible, title, message, buttons = [], onDismiss, c
         {!!onDismiss && <Pressable accessible={false} style={StyleSheet.absoluteFill} onPress={onDismiss} />}
         <View accessibilityViewIsModal onAccessibilityEscape={onDismiss} style={styles.card}>
           <View style={styles.header}>
-            <Text accessibilityRole="header" style={styles.title}>{title}</Text>
+            <AppText accessibilityRole="header" style={styles.title}>{title}</AppText>
             {!!onDismiss && (
               <Pressable onPress={onDismiss} accessibilityRole="button" accessibilityLabel="Close" style={styles.close}>
                 <Add size={20} color={COLORS.textPrimary} style={styles.closeIcon} />
@@ -66,7 +68,7 @@ export const DialogCard = ({ visible, title, message, buttons = [], onDismiss, c
             )}
           </View>
           <Body style={styles.body} {...(scrollBody && { keyboardShouldPersistTaps: 'handled' })}>
-            {!!message && <Text style={styles.message}>{message}</Text>}
+            {!!message && <AppText style={styles.message}>{message}</AppText>}
             {children}
             {buttons.length > 0 && (
               <View style={[styles.actions, stackActions && styles.stackedActions]}>

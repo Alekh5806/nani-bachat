@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { Platform, ScrollView, Text, View } from 'react-native';
+import { Platform, ScrollView, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
 import { More } from 'iconsax-react-native';
@@ -17,6 +17,7 @@ import { useAuthStore } from '../store/authStore';
 import { shortName } from '../utils/names';
 import { money, percent, priceStatus, returnText, sharesLabel, tickerLabel } from '../utils/stockDisplay';
 import { COLORS, SPACING, TYPE, themedStyles } from '../theme/colors';
+import { AppText as Text } from '../components/AppText';
 
 const LotCard = ({ lot, isAdmin, onSale, onMenu }) => {
   const sale = lot.is_sold;

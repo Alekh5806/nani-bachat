@@ -11,7 +11,7 @@
 import { shortName } from '../utils/names';
 import { missingFields } from '../utils/formErrors';
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, Text, ActivityIndicator } from 'react-native';
+import { View, ActivityIndicator } from 'react-native';
 import Toast from 'react-native-toast-message';
 
 import api from '../config/api';
@@ -25,6 +25,7 @@ import { PremiumInput } from '../components/PremiumInput';
 import { PremiumButton } from '../components/PremiumButton';
 import { DatePickerField, todayString, formatDateDisplay } from '../components/DatePickerField';
 import { COLORS, SPACING, RADIUS, themedStyles, TYPE } from '../theme/colors';
+import { AppText as Text } from '../components/AppText';
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',

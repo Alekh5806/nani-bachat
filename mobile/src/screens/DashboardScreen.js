@@ -1,6 +1,6 @@
 import React, { useCallback, useRef, useState } from 'react';
 import {
-  ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, useWindowDimensions, View,
+  ActivityIndicator, Pressable, RefreshControl, ScrollView, View,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -16,6 +16,8 @@ import { COLORS, RADIUS, SPACING, TYPE, themedStyles } from '../theme/colors';
 import { fmtFull, fmtShort } from '../utils/currency';
 import { shortName } from '../utils/names';
 import { dividendQuarters, todayInClub } from '../utils/portfolioHistory';
+import { AppText } from '../components/AppText';
+import { useAppWindowDimensions } from '../theme/useAppWindowDimensions';
 
 const PRICE_REFRESH_MS = 60000;
 // The smaller of the two columns needs at least 360 points at the default text size.
@@ -31,10 +33,10 @@ const returnColor = (value) => value > 0 ? COLORS.profit : value < 0 ? COLORS.lo
 function CardHeading({ title, action, onPress }) {
   return (
     <View style={styles.heading}>
-      <Text accessibilityRole="header" style={styles.title}>{title}</Text>
+      <AppText accessibilityRole="header" style={styles.title}>{title}</AppText>
       {action && <Pressable accessibilityRole="button" onPress={onPress}
         style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
-        <Text style={styles.linkText}>{action}</Text>
+        <AppText style={styles.linkText}>{action}</AppText>
       </Pressable>}
     </View>
   );
@@ -45,9 +47,9 @@ function AmountRow({ label, value, color, swatch }) {
     <View style={styles.amountRow}>
       <View style={styles.rowLabel}>
         {swatch && <View style={[styles.swatch, { backgroundColor: swatch }]} />}
-        <Text style={styles.rowText}>{label}</Text>
+        <AppText style={styles.rowText}>{label}</AppText>
       </View>
-      <Text style={[styles.amount, color && { color }]}>{value}</Text>
+      <AppText style={[styles.amount, color && { color }]}>{value}</AppText>
     </View>
   );
 }
@@ -70,7 +72,7 @@ function BalanceBreakdown({ portfolio: p, onStocks }) {
       </View>}
       {balances.map((b) => <AmountRow key={b.label} label={b.label} value={money(b.value)} swatch={showBar && b.color} />)}
       <View style={styles.divider} />
-      <Text accessibilityRole="header" style={styles.title}>Return Breakdown</Text>
+      <AppText accessibilityRole="header" style={styles.title}>Return Breakdown</AppText>
       {[
         ['Realized stock P&L', p.realized_profit_loss], ['Unrealized stock P&L', p.unrealized_profit_loss],
         ['Dividend income', p.total_dividends],
@@ -80,7 +82,7 @@ function BalanceBreakdown({ portfolio: p, onStocks }) {
 }
 
 function HoldingsCard({ summary, failed, onOpen }) {
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useAppWindowDimensions();
   const [innerWidth, setInnerWidth] = useState(0);
   const sideBySide = innerWidth >= RING_SIZE + SPACING.lg + LEGEND_WIDTH * Math.max(1, fontScale);
   const holdings = [...(summary?.stocks || [])].sort((a, b) => Number(b.current_value) - Number(a.current_value));
@@ -99,7 +101,7 @@ function HoldingsCard({ summary, failed, onOpen }) {
   return (
     <View style={styles.card}>
       <CardHeading title="Top Holdings" action="View investments" onPress={onOpen} />
-      {failed && <Text style={styles.notice}>{summary ? 'Showing saved holdings.' : 'Holdings couldn’t load. Refresh to retry.'}</Text>}
+      {failed && <AppText style={styles.notice}>{summary ? 'Showing saved holdings.' : 'Holdings couldn’t load. Refresh to retry.'}</AppText>}
       {summary ? holdings.length ? <View
         onLayout={({ nativeEvent }) => setInnerWidth(nativeEvent.layout.width)}
         style={[styles.holdingsLayout, sideBySide && styles.holdingsSideBySide]}
@@ -112,15 +114,15 @@ function HoldingsCard({ summary, failed, onOpen }) {
           {slices.map((slice) => (
             <View key={slice.key} style={styles.legendRow}>
               <View style={[styles.swatch, styles.legendSwatch, { backgroundColor: slice.color }]} />
-              <Text style={styles.legendLabel}>{slice.label}</Text>
-              <Text style={styles.amount}>
+              <AppText style={styles.legendLabel}>{slice.label}</AppText>
+              <AppText style={styles.amount}>
                 {total > 0 ? (slice.value / total * 100).toFixed(1) + '%' : fmtFull(slice.value)}
-              </Text>
+              </AppText>
             </View>
           ))}
         </View>
-      </View> : <Text style={styles.empty}>No stocks are currently held.</Text>
-        : !failed && <Text style={styles.empty}>Loading holdings…</Text>}
+      </View> : <AppText style={styles.empty}>No stocks are currently held.</AppText>
+        : !failed && <AppText style={styles.empty}>Loading holdings…</AppText>}
     </View>
   );
 }
@@ -131,12 +133,12 @@ function DividendsCard({ total, dividends, loaded, failed, today, onOpen }) {
   return (
     <View style={styles.card}>
       <CardHeading title="Dividends" action="View history" onPress={onOpen} />
-      <Text style={styles.caption}>All-time dividend income</Text>
+      <AppText style={styles.caption}>All-time dividend income</AppText>
       <AmountText style={styles.sectionValue}>{money(total)}</AmountText>
-      {failed && <Text style={styles.notice}>{loaded ? 'Showing saved dividend history.' : 'Dividend history couldn’t load. Refresh to retry.'}</Text>}
+      {failed && <AppText style={styles.notice}>{loaded ? 'Showing saved dividend history.' : 'Dividend history couldn’t load. Refresh to retry.'}</AppText>}
       {loaded ? dividends.length ? <>
         <View style={styles.divider} />
-        <Text style={styles.caption}>Last four quarters · by ex-dividend date</Text>
+        <AppText style={styles.caption}>Last four quarters · by ex-dividend date</AppText>
         {quarters.map((q) => (
           <View key={q.label} style={styles.quarter}>
             <AmountRow label={q.label} value={fmtFull(q.total)} />
@@ -145,8 +147,8 @@ function DividendsCard({ total, dividends, loaded, failed, today, onOpen }) {
             </View>
           </View>
         ))}
-      </> : <Text style={styles.empty}>No dividends recorded yet.</Text>
-        : !failed && <Text style={styles.empty}>Loading dividend history…</Text>}
+      </> : <AppText style={styles.empty}>No dividends recorded yet.</AppText>
+        : !failed && <AppText style={styles.empty}>Loading dividend history…</AppText>}
     </View>
   );
 }
@@ -159,7 +161,7 @@ function PortfolioValueCard({ dashboard, refreshing, refresh, today, refreshKey 
     <View style={[styles.card, styles.heroCard]}>
       <View style={styles.heroHeading}>
         <View style={styles.heroLabel}>
-          <Text style={styles.caption}>Total Balance</Text>
+          <AppText style={styles.caption}>Total Balance</AppText>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel="Refresh portfolio"
           accessibilityState={{ busy: refreshing, disabled: refreshing }} disabled={refreshing}
@@ -170,16 +172,16 @@ function PortfolioValueCard({ dashboard, refreshing, refresh, today, refreshKey 
       <AmountText style={styles.heroValue} selectable>{money(p.current_value)}</AmountText>
       <View style={styles.heroStats}>
         <View style={styles.metric}>
-          <Text style={styles.caption}>All-time return</Text>
+          <AppText style={styles.caption}>All-time return</AppText>
           <View style={styles.metricLine}>
             <AmountText style={[styles.metricValue, { color: returnColor(gain) }]}>{signedMoney(gain)}</AmountText>
-            {Number(p.total_invested) > 0 && hasAmount(p.growth_percentage) && <Text style={[styles.metricPct, { color: returnColor(gain) }]}>
+            {Number(p.total_invested) > 0 && hasAmount(p.growth_percentage) && <AppText style={[styles.metricPct, { color: returnColor(gain) }]}>
               {(pct > 0 ? '+' : '') + pct.toFixed(2) + '%'}
-            </Text>}
+            </AppText>}
           </View>
         </View>
         <View style={styles.metric}>
-          <Text style={styles.caption}>Invested capital</Text>
+          <AppText style={styles.caption}>Invested capital</AppText>
           <View style={styles.metricLine}>
             <AmountText style={styles.metricValue}>{money(p.total_invested)}</AmountText>
           </View>
@@ -191,7 +193,7 @@ function PortfolioValueCard({ dashboard, refreshing, refresh, today, refreshKey 
 }
 
 export function DashboardScreen({ navigation }) {
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useAppWindowDimensions();
   const [contentWidth, setContentWidth] = useState(0);
   const wide = contentWidth >= MIN_COLUMNS_WIDTH * Math.max(1, fontScale);
   const { dashboard, stockSummary, dividends, dividendsLoaded, holdingsFailed, dividendsFailed, error, isLoading,
@@ -232,10 +234,10 @@ export function DashboardScreen({ navigation }) {
         {header}
         {error && !isLoading ? (
           <View style={[styles.frame, styles.errorCard]}>
-            <Text style={styles.title}>Portfolio couldn’t load</Text>
-            <Text style={styles.empty}>Check your connection and try again.</Text>
+            <AppText style={styles.title}>Portfolio couldn’t load</AppText>
+            <AppText style={styles.empty}>Check your connection and try again.</AppText>
             <Pressable accessibilityRole="button" onPress={refresh} style={styles.retry}>
-              <Text style={styles.linkText}>Try again</Text>
+              <AppText style={styles.linkText}>Try again</AppText>
             </Pressable>
           </View>
         ) : <View style={styles.frame}><DashboardSkeleton /></View>}
@@ -256,7 +258,7 @@ export function DashboardScreen({ navigation }) {
       {header}
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={COLORS.accent} colors={[COLORS.accent]} />}>
-        {error && <Text accessibilityLiveRegion="polite" style={styles.notice}>Couldn’t update the portfolio. Showing the last saved balance.</Text>}
+        {error && <AppText accessibilityLiveRegion="polite" style={styles.notice}>Couldn’t update the portfolio. Showing the last saved balance.</AppText>}
         <View onLayout={(event) => setContentWidth(event.nativeEvent.layout.width)}
           style={[styles.group, wide && styles.columns]}>
           <View style={[styles.group, wide && styles.primaryColumn]}>

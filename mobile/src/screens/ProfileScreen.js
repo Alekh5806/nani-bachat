@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Platform, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Platform, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import {
-  ArrowRight2, Brush2, Call, DocumentDownload, DocumentText, Edit2, Monitor, Moon, Sms, Sun1,
+  ArrowRight2, Brush2, Call, DocumentDownload, DocumentText, Edit2, Monitor, Moon, Sms, Sun1, TextBlock,
 } from 'iconsax-react-native';
 import Toast from 'react-native-toast-message';
 
 import { expo } from '../../app.json';
+import { AppText as Text } from '../components/AppText';
 import { AvatarPicker } from '../components/AvatarPicker';
 import { MonthlyReportSheet } from '../components/MonthlyReportSheet';
 import { ProfileSheet } from '../components/ProfileSheet';
@@ -15,6 +16,7 @@ import { UserAvatar } from '../components/UserAvatar';
 import { getReportMonth } from '../services/monthlyReport';
 import { useAuthStore } from '../store/authStore';
 import { useThemeStore } from '../store/themeStore';
+import { useTextSizeStore } from '../store/textSizeStore';
 import { COLORS, RADIUS, SPACING, TYPE, themedStyles } from '../theme/colors';
 import { Alert } from '../utils/alert';
 
@@ -24,6 +26,11 @@ const APPEARANCE_OPTIONS = [
   { value: 'dark', label: 'Dark', Icon: Moon },
 ];
 
+const TEXT_SIZE_OPTIONS = [
+  { value: 'system', label: 'Follow device', Icon: Monitor },
+  { value: 'compact', label: 'Compact', Icon: TextBlock },
+];
+
 export const ProfileScreen = ({ navigation }) => {
   const user = useAuthStore((state) => state.user);
   const fetchProfile = useAuthStore((state) => state.fetchProfile);
@@ -31,6 +38,8 @@ export const ProfileScreen = ({ navigation }) => {
   const signingOut = useAuthStore((state) => state.isLoading);
   const preference = useThemeStore((state) => state.preference);
   const setPreference = useThemeStore((state) => state.setPreference);
+  const textSize = useTextSizeStore((state) => state.preference);
+  const setTextSize = useTextSizeStore((state) => state.setPreference);
   const [refreshing, setRefreshing] = useState(false);
   const [activeSheet, setActiveSheet] = useState(null);
 
@@ -114,6 +123,18 @@ export const ProfileScreen = ({ navigation }) => {
               onPress={() => setActiveSheet('appearance')}
             />
             <View style={styles.divider} />
+            {Platform.OS === 'android' && (
+              <>
+                <ProfileRow
+                  Icon={TextBlock}
+                  label="Text size"
+                  value={textSize === 'compact' ? 'Compact' : 'Follow device'}
+                  ActionIcon={ArrowRight2}
+                  onPress={() => setActiveSheet('textSize')}
+                />
+                <View style={styles.divider} />
+              </>
+            )}
             <ProfileRow
               Icon={DocumentText}
               label="Monthly pool report"
@@ -141,31 +162,12 @@ export const ProfileScreen = ({ navigation }) => {
 
       <AvatarPicker visible={activeSheet === 'avatar'} onDismiss={closeSheet} />
       {activeSheet === 'appearance' && (
-        <ProfileSheet title="Appearance" onDismiss={closeSheet}>
-          <View accessibilityRole="radiogroup" style={styles.options}>
-            {APPEARANCE_OPTIONS.map(({ value, label, Icon }) => {
-              const checked = preference === value;
-              return (
-                <Pressable
-                  key={value}
-                  accessibilityRole="radio"
-                  aria-checked={checked}
-                  onPress={() => {
-                    closeSheet();
-                    setPreference(value);
-                  }}
-                  style={({ pressed }) => [
-                    styles.option, checked && styles.optionSelected, pressed && styles.dim,
-                  ]}
-                >
-                  <Icon size={20} color={COLORS.textSecondary} />
-                  <Text style={styles.optionLabel}>{label}</Text>
-                  {checked && <Text style={styles.check} accessible={false}>✓</Text>}
-                </Pressable>
-              );
-            })}
-          </View>
-        </ProfileSheet>
+        <PreferenceSheet title="Appearance" options={APPEARANCE_OPTIONS} selected={preference}
+          onDismiss={closeSheet} onSelect={setPreference} />
+      )}
+      {activeSheet === 'textSize' && (
+        <PreferenceSheet title="Text size" subtitle="Compact uses the app’s standard text size."
+          options={TEXT_SIZE_OPTIONS} selected={textSize} onDismiss={closeSheet} onSelect={setTextSize} />
       )}
       {activeSheet && typeof activeSheet === 'object' && (
         <MonthlyReportSheet month={activeSheet} onDismiss={closeSheet} />
@@ -173,6 +175,32 @@ export const ProfileScreen = ({ navigation }) => {
     </View>
   );
 };
+
+const PreferenceSheet = ({ title, subtitle, options, selected, onDismiss, onSelect }) => (
+  <ProfileSheet title={title} subtitle={subtitle} onDismiss={onDismiss}>
+    <View accessibilityRole="radiogroup" style={styles.options}>
+      {options.map(({ value, label, Icon }) => {
+        const checked = selected === value;
+        return (
+          <Pressable
+            key={value}
+            accessibilityRole="radio"
+            accessibilityState={{ checked }}
+            onPress={() => {
+              onDismiss();
+              onSelect(value);
+            }}
+            style={({ pressed }) => [styles.option, checked && styles.optionSelected, pressed && styles.dim]}
+          >
+            <Icon size={20} color={COLORS.textSecondary} />
+            <Text style={styles.optionLabel}>{label}</Text>
+            {checked && <Text style={styles.check} accessible={false}>✓</Text>}
+          </Pressable>
+        );
+      })}
+    </View>
+  </ProfileSheet>
+);
 
 const ContactDetail = ({ Icon, label, value }) => (
   <View style={styles.contactRow}>

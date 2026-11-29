@@ -7,12 +7,13 @@
  *   </SelectedStockCard>
  */
 import React from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
 import { CompanyLogo } from './CompanyLogo';
 import { FormCard } from './FormScreen';
 import { PreviewRow } from './PreviewCard';
 import { shortName } from '../utils/names';
 import { COLORS, SPACING, RADIUS, themedStyles, TYPE } from '../theme/colors';
+import { AppText as Text } from './AppText';
 
 export const SelectedStockCard = ({ symbol, name, rows = [], onChange, right, style, children }) => {
   // With no rows or content under it, the header needs no divider.

@@ -4,7 +4,7 @@
  */
 import { shortName } from '../utils/names';
 import React, { useState, useEffect } from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
 import Toast from 'react-native-toast-message';
 
 import { usePortfolioStore } from '../store/portfolioStore';
@@ -16,6 +16,7 @@ import { PremiumInput } from '../components/PremiumInput';
 import { PremiumButton } from '../components/PremiumButton';
 import { DatePickerField, todayString, parseDateString, formatDateDisplay } from '../components/DatePickerField';
 import { COLORS, SPACING, RADIUS, themedStyles, TYPE } from '../theme/colors';
+import { AppText as Text } from '../components/AppText';
 
 export const SellStockScreen = ({ navigation, route }) => {
   const stock = route.params?.stock;

@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useRef } from 'react';
 import {
-  ActivityIndicator, Platform, Pressable, RefreshControl, ScrollView, Text, View, useWindowDimensions,
+  ActivityIndicator, Platform, Pressable, RefreshControl, ScrollView, View,
 } from 'react-native';
 import { Add, ArrowDown2, Refresh2 } from 'iconsax-react-native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -17,16 +17,19 @@ import { ContributionsScreen } from './ContributionsScreen';
 import { COLORS, RADIUS, SPACING, themedStyles, TYPE } from '../theme/colors';
 import { TabBarSpacer } from '../components/TabBarSpacer';
 import { TabSwipeArea } from '../components/TabSwipeArea';
+import { AppText } from '../components/AppText';
+import { useAppWindowDimensions } from '../theme/useAppWindowDimensions';
 
 const TABS = [['members', 'Directory'], ['contributions', 'Contributions'], ['history', 'History']];
 const TAB_KEYS = TABS.map(([key]) => key);
 const TAB_MIN_WIDTHS = { members: 68, contributions: 102, history: 54 };
 const CONTENT_WIDTH = 1040;
+const REFRESH_SIZE = 48;
 
 export const MembersScreen = ({ navigation }) => {
   const { user } = useAuthStore();
   const { members, fetchMembers, dashboard, fetchDashboard } = usePortfolioStore();
-  const { width, fontScale } = useWindowDimensions();
+  const { width, fontScale } = useAppWindowDimensions();
   const [refreshing, setRefreshing] = useState(false);
   const [directoryStatus, setDirectoryStatus] = useState('loading');
   const [showBreakdown, setShowBreakdown] = useState(false);
@@ -76,7 +79,7 @@ export const MembersScreen = ({ navigation }) => {
   const textScale = Math.max(1, fontScale);
   const wide = width >= 840 * textScale;
   const canAct = isAdmin && tab !== 'history';
-  const tabWidth = Math.min(width, CONTENT_WIDTH) - SPACING.lg * 2 - (isWeb ? 48 : 0);
+  const tabWidth = Math.min(width, CONTENT_WIDTH) - SPACING.lg * 2 - REFRESH_SIZE;
   const wrapTabs = tabWidth < 240 * textScale;
   const compactTabs = tabWidth < 345 * textScale;
   const headerAction = () => (tab === 'members' ? navigation.navigate('AddMember') : addRef.current?.());
@@ -110,24 +113,22 @@ export const MembersScreen = ({ navigation }) => {
                   tab === key && styles.tabActive,
                 ]}
               >
-                <Text style={[styles.tabText, tab === key && styles.tabTextActive]}>{label}</Text>
+                <AppText style={[styles.tabText, tab === key && styles.tabTextActive]}>{label}</AppText>
               </Pressable>
             ))}
           </View>
-          {isWeb && (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Refresh current tab"
-              aria-busy={refreshing}
-              disabled={refreshing}
-              onPress={onRefresh}
-              style={({ hovered }) => [styles.refreshButton, hovered && styles.refreshHovered]}
-            >
-              {refreshing
-                ? <ActivityIndicator size="small" color={COLORS.accent} />
-                : <Refresh2 size={17} color={COLORS.textSecondary} />}
-            </Pressable>
-          )}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Refresh current tab"
+            aria-busy={refreshing}
+            disabled={refreshing}
+            onPress={onRefresh}
+            style={({ hovered, pressed }) => [styles.refreshButton, (hovered || pressed) && styles.refreshFeedback]}
+          >
+            {refreshing
+              ? <ActivityIndicator size="small" color={COLORS.accent} />
+              : <Refresh2 size={17} color={COLORS.textSecondary} />}
+          </Pressable>
         </View>
 
         <ScrollView
@@ -144,14 +145,14 @@ export const MembersScreen = ({ navigation }) => {
           {tab === 'members' ? (
             <View style={[styles.directory, wide && styles.directoryWide]}>
               <GlassCard style={wide && styles.summaryWide} padding={SPACING.md}>
-                <Text style={styles.label}>Your portfolio value</Text>
+                <AppText style={styles.label}>Your portfolio value</AppText>
                 <AmountText style={styles.value}>{my ? fmtFull(my.current_value) : '—'}</AmountText>
                 {my && (
                   <View style={styles.metrics}>
-                    <Text style={styles.label}>{Number(my.ownership_percentage || 0).toFixed(1)}% ownership</Text>
-                    <Text style={[styles.metricValue, { color: pnl === 0 ? COLORS.neutral : pnl > 0 ? COLORS.profit : COLORS.loss }]}>
+                    <AppText style={styles.label}>{Number(my.ownership_percentage || 0).toFixed(1)}% ownership</AppText>
+                    <AppText style={[styles.metricValue, { color: pnl === 0 ? COLORS.neutral : pnl > 0 ? COLORS.profit : COLORS.loss }]}>
                       {pnl > 0 ? '+' : ''}{fmtFull(pnl)} P/L
-                    </Text>
+                    </AppText>
                   </View>
                 )}
                 <Pressable
@@ -160,7 +161,7 @@ export const MembersScreen = ({ navigation }) => {
                   onPress={() => setShowBreakdown((open) => !open)}
                   style={styles.disclosure}
                 >
-                  <Text style={styles.link}>{showBreakdown ? 'Hide breakdown' : 'View breakdown'}</Text>
+                  <AppText style={styles.link}>{showBreakdown ? 'Hide breakdown' : 'View breakdown'}</AppText>
                   <ArrowDown2 size={14} color={COLORS.accent} style={showBreakdown && styles.expandedIcon} />
                 </Pressable>
                 {showBreakdown && (
@@ -172,8 +173,8 @@ export const MembersScreen = ({ navigation }) => {
                       ['Average per active member', directoryStatus === 'ready' || members.length ? fmtFull(average) : '—'],
                     ].map(([label, value]) => (
                       <View key={label} style={styles.breakdownRow}>
-                        <Text style={[styles.label, styles.breakdownLabel]}>{label}</Text>
-                        <Text style={styles.breakdownValue}>{value}</Text>
+                        <AppText style={[styles.label, styles.breakdownLabel]}>{label}</AppText>
+                        <AppText style={styles.breakdownValue}>{value}</AppText>
                       </View>
                     ))}
                   </View>
@@ -181,7 +182,7 @@ export const MembersScreen = ({ navigation }) => {
               </GlassCard>
 
               <View style={styles.directoryList}>
-                <Text accessibilityRole="header" style={styles.sectionTitle}>All members</Text>
+                <AppText accessibilityRole="header" style={styles.sectionTitle}>All members</AppText>
                 {members.length > 0 ? (
                   <GlassCard style={styles.listCard} padding={0}>
                     {members.map((member, index) => (
@@ -198,10 +199,10 @@ export const MembersScreen = ({ navigation }) => {
                   <ActivityIndicator accessibilityLabel="Loading members" color={COLORS.accent} />
                 ) : directoryStatus === 'error' ? (
                   <Pressable accessibilityRole="button" onPress={loadDirectory} style={styles.disclosure}>
-                    <Text style={styles.link}>Couldn’t load members. Retry</Text>
+                    <AppText style={styles.link}>Couldn’t load members. Retry</AppText>
                   </Pressable>
                 ) : (
-                  <Text style={styles.label}>No members yet</Text>
+                  <AppText style={styles.label}>No members yet</AppText>
                 )}
               </View>
             </View>
@@ -235,8 +236,8 @@ const styles = themedStyles(() => ({
   tabActive: { borderBottomColor: COLORS.accent },
   tabText: { ...TYPE.tab, color: COLORS.textMuted, textAlign: 'center' },
   tabTextActive: { color: COLORS.accent },
-  refreshButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: RADIUS.md },
-  refreshHovered: { backgroundColor: COLORS.accent + '0D' },
+  refreshButton: { width: REFRESH_SIZE, height: REFRESH_SIZE, alignItems: 'center', justifyContent: 'center', borderRadius: RADIUS.md },
+  refreshFeedback: { backgroundColor: COLORS.accent + '0D' },
   directory: { gap: SPACING.lg },
   directoryWide: { flexDirection: 'row', alignItems: 'flex-start', gap: SPACING.xxl },
   summaryWide: { width: 320 },

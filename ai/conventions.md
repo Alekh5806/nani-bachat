@@ -92,6 +92,8 @@ cd backend && DATABASE_URL="sqlite:///$PWD/db.sqlite3" ./venv/bin/python manage.
 - The web bundle builds without errors.
 - This guide is updated if a rule or a shared component changed.
 
+For Android layout changes, compare the installed preview APK and the web export from the same revision. Capture the same screen, data, theme, scroll position and logical width. Record the Android font scale and text size preference. Compare normal text sizing with the web reference, then check Follow device with enlarged text for clipping and access to controls. Start with Stocks and check the quote, full amounts, long holding names and clearance above the floating bar.
+
 ## For AI agents
 
 - Read `design-system.md` and `components.md` before changing UI.

@@ -4,9 +4,10 @@
  * accepted for old callers and ignored
  */
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { Icon } from './Icon';
 import { COLORS, RADIUS, SPACING, themedStyles, TYPE } from '../theme/colors';
+import { AppText as Text } from './AppText';
 
 export const StatCard = ({
   label,

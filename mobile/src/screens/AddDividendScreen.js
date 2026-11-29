@@ -3,7 +3,6 @@
  * Form to record a new dividend
  */
 import React, { useState, useEffect } from 'react';
-import { Text } from 'react-native';
 import Toast from 'react-native-toast-message';
 
 import api from '../config/api';
@@ -18,6 +17,7 @@ import { PremiumButton } from '../components/PremiumButton';
 import { DatePickerField, todayString, formatDateDisplay } from '../components/DatePickerField';
 import { HoldingSelect } from '../components/HoldingSelect';
 import { COLORS, SPACING, themedStyles, TYPE } from '../theme/colors';
+import { AppText as Text } from '../components/AppText';
 
 function receiptPreview(rate, quantity) {
   const match = /^(\d{1,8})(?:\.(\d{1,6}))?$/.exec(rate.trim());

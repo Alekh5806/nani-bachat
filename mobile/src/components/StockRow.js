@@ -1,12 +1,13 @@
 import React from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
 import { ArrowRight2 } from 'iconsax-react-native';
 
+import { AppText } from './AppText';
 import { CompanyLogo } from './CompanyLogo';
 import { stockReturnColor, stockStyles } from './StocksUI';
 import { shortName } from '../utils/names';
 import { money, percent, returnText, sharesLabel, tickerLabel } from '../utils/stockDisplay';
-import { COLORS, SPACING, themedStyles, TYPE } from '../theme/colors';
+import { COLORS, SPACING, themedStyles } from '../theme/colors';
 
 export const StockRow = ({ stock, onPress, stockTotal, allocation, separated }) => {
   const company = shortName(stock.name) || tickerLabel(stock.symbol);
@@ -30,17 +31,17 @@ export const StockRow = ({ stock, onPress, stockTotal, allocation, separated }) 
     >
       <CompanyLogo symbol={stock.symbol} name={stock.name} size={36} style={styles.logo} />
       <View style={styles.body}>
-        <View style={stockStyles.line}>
-          <Text style={styles.name}>{company}</Text>
-          <Text style={[stockStyles.value, stockStyles.trailing]}>{currentValue}</Text>
+        <View style={styles.valueLine}>
+          <AppText variant="rowTitle" style={styles.name}>{company}</AppText>
+          <AppText variant="listAmount" style={[styles.amount, styles.figure]}>{currentValue}</AppText>
+        </View>
+        <View style={styles.valueLine}>
+          <AppText variant="caption" style={styles.meta}>{metadata}</AppText>
+          <AppText variant="smallValue" style={[styles.figure, { color: stockReturnColor(stock.profit_loss) }]}>{change}</AppText>
         </View>
         <View style={stockStyles.line}>
-          <Text style={styles.meta}>{metadata}</Text>
-          <Text style={[styles.change, stockStyles.trailing, { color: stockReturnColor(stock.profit_loss) }]}>{change}</Text>
-        </View>
-        <View style={stockStyles.line}>
-          <Text style={styles.meta}>Invested {invested}</Text>
-          {stock.price_is_estimate && <Text style={[styles.meta, stockStyles.trailing]}>Estimated</Text>}
+          <AppText variant="caption" style={styles.meta}>Invested {invested}</AppText>
+          {stock.price_is_estimate && <AppText variant="caption" style={[styles.meta, stockStyles.trailing]}>Estimated</AppText>}
         </View>
       </View>
       <ArrowRight2 size={15} color={COLORS.textSecondary} />
@@ -56,9 +57,12 @@ const styles = themedStyles(() => ({
   separated: { borderTopWidth: 1, borderTopColor: COLORS.divider },
   body: { flex: 1, minWidth: 0, gap: 2 },
   logo: { backgroundColor: COLORS.logoBg, flexShrink: 0 },
-  name: { ...TYPE.rowTitle, color: COLORS.textPrimary, maxWidth: '100%' },
-  meta: { ...TYPE.caption, color: COLORS.textSecondary, maxWidth: '100%', fontVariant: ['tabular-nums'] },
-  change: { ...TYPE.smallValue },
+  // A full figure keeps its width. If both pieces do not fit, put the figure on the next line.
+  valueLine: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: SPACING.sm, rowGap: SPACING.xs },
+  name: { color: COLORS.textPrimary, minWidth: 0, maxWidth: '100%', flexShrink: 1 },
+  meta: { color: COLORS.textSecondary, minWidth: 0, maxWidth: '100%', flexShrink: 1, fontVariant: ['tabular-nums'] },
+  figure: { marginLeft: 'auto', maxWidth: '100%', flexShrink: 0, textAlign: 'right' },
+  amount: { color: COLORS.textPrimary },
   pressed: { backgroundColor: COLORS.surface },
   focused: { borderColor: COLORS.accent, borderWidth: 1 },
 }));

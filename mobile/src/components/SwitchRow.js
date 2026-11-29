@@ -6,8 +6,9 @@
  *   <SwitchRow label="Catch-up payment" hint="Pays old months now" value={on} onValueChange={setOn} />
  */
 import React from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
 import { COLORS, SPACING, themedStyles, TYPE } from '../theme/colors';
+import { AppText as Text } from './AppText';
 
 export const SwitchRow = ({ label, hint, value, onValueChange, style }) => (
   <Pressable

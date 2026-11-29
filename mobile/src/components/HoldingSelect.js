@@ -5,11 +5,12 @@
  */
 import React, { useState } from 'react';
 import { shortName } from '../utils/names';
-import { View, Text, Pressable, TextInput } from 'react-native';
+import { View, Pressable } from 'react-native';
 import { DialogCard } from './DialogCard';
 import { ArrowDown2, TickCircle, SearchNormal1 } from 'iconsax-react-native';
 import { CompanyLogo } from './CompanyLogo';
 import { COLORS, SPACING, RADIUS, themedStyles, TYPE } from '../theme/colors';
+import { AppText as Text, AppTextInput as TextInput } from './AppText';
 
 export const HoldingSelect = ({ label, holdings, selected, onSelect, emptyText, error }) => {
   const [open, setOpen] = useState(false);

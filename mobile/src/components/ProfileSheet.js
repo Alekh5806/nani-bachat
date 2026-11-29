@@ -1,9 +1,10 @@
 import React from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Add } from 'iconsax-react-native';
 
 import { COLORS, SPACING, TYPE, themedStyles } from '../theme/colors';
+import { AppText as Text } from './AppText';
 
 export const ProfileSheet = ({ title, subtitle, onDismiss, expanded, children }) => {
   const insets = useSafeAreaInsets();

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo, ActivityIndicator, Animated, KeyboardAvoidingView,
-  Platform, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View,
+  Platform, Pressable, ScrollView, View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Eye, EyeSlash, InfoCircle, Lock1, Mobile, TickSquare } from 'iconsax-react-native';
@@ -15,12 +15,14 @@ import {
   firstName, forgetRememberedMember, greetingForHour,
   isRememberedPhone, loadRememberedMember,
 } from '../utils/rememberedMember';
+import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
+import { useAppWindowDimensions } from '../theme/useAppWindowDimensions';
 
 const PROVERB_FONT = 'NotoSerifGujarati_600SemiBold';
 
 export const LoginScreen = () => {
   const insets = useSafeAreaInsets();
-  const { width, height, fontScale } = useWindowDimensions();
+  const { width, height, fontScale } = useAppWindowDimensions();
   const wide = width >= 960 && fontScale <= 1.3;
   const compact = width < 380;
   const stackBrand = !wide && fontScale > 1.3;

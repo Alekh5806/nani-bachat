@@ -7,11 +7,12 @@
  * exactly what the Django serializers expect.
  */
 import React, { useMemo, useState } from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
 import { DialogCard } from './DialogCard';
 import { Icon } from './Icon';
 import { AppIcon } from './Icon';
 import { COLORS, RADIUS, SPACING, themedStyles, TYPE } from '../theme/colors';
+import { AppText } from './AppText';
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -112,7 +113,7 @@ export const DatePickerField = ({
 
   return (
     <View style={[styles.container, style]}>
-      {label && <Text style={styles.label}>{label}</Text>}
+      {label && <AppText style={styles.label}>{label}</AppText>}
 
       <Pressable
         accessibilityRole="button"
@@ -126,9 +127,9 @@ export const DatePickerField = ({
         ]}
       >
         <Icon name={icon} size={18} color={COLORS.textMuted} style={styles.icon} />
-        <Text style={[styles.fieldText, !value && styles.placeholder]}>
+        <AppText style={[styles.fieldText, !value && styles.placeholder]}>
           {value ? formatDateDisplay(value) : placeholder}
-        </Text>
+        </AppText>
         {clearable && !!value ? (
           <Pressable accessibilityRole="button" accessibilityLabel="Clear date" onPress={() => onChange('')} hitSlop={10} style={styles.clearBtn}>
             <AppIcon name="close-circle" size={18} color={COLORS.textMuted} />
@@ -138,7 +139,7 @@ export const DatePickerField = ({
         )}
       </Pressable>
 
-      {!!error && <Text style={styles.errorText} accessibilityLiveRegion="polite">{error}</Text>}
+      {!!error && <AppText style={styles.errorText} accessibilityLiveRegion="polite">{error}</AppText>}
 
       <DialogCard
         visible={open}
@@ -158,9 +159,9 @@ export const DatePickerField = ({
           <Pressable onPress={() => shiftMonth(-1)} style={styles.navBtn} hitSlop={6}>
             <AppIcon name="chevron-back" size={18} color={COLORS.textPrimary} />
           </Pressable>
-          <Text style={styles.navTitle}>
+          <AppText style={styles.navTitle}>
             {MONTH_NAMES[cursor.getMonth()]} {cursor.getFullYear()}
-          </Text>
+          </AppText>
           <Pressable onPress={() => shiftMonth(1)} style={styles.navBtn} hitSlop={6}>
             <AppIcon name="chevron-forward" size={18} color={COLORS.textPrimary} />
           </Pressable>
@@ -171,7 +172,7 @@ export const DatePickerField = ({
 
         <View style={styles.weekRow}>
           {WEEKDAYS.map((day, index) => (
-            <Text key={`${day}-${index}`} style={styles.weekday}>{day}</Text>
+            <AppText key={`${day}-${index}`} style={styles.weekday}>{day}</AppText>
           ))}
         </View>
 
@@ -194,7 +195,7 @@ export const DatePickerField = ({
                   pressed && !disabled && (isSelected ? styles.daySelectedPressed : styles.dayPressed),
                 ]}
               >
-                <Text
+                <AppText
                   style={[
                     styles.dayText,
                     isSelected && styles.dayTextSelected,
@@ -203,7 +204,7 @@ export const DatePickerField = ({
                   ]}
                 >
                   {date.getDate()}
-                </Text>
+                </AppText>
               </Pressable>
             );
           })}

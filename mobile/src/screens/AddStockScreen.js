@@ -6,7 +6,7 @@
 import { shortName } from '../utils/names';
 import { missingFields } from '../utils/formErrors';
 import React, { useState, useCallback, useEffect, useRef } from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
 import Toast from 'react-native-toast-message';
 
 import { usePortfolioStore } from '../store/portfolioStore';
@@ -19,6 +19,7 @@ import { PremiumButton } from '../components/PremiumButton';
 import { DatePickerField, todayString } from '../components/DatePickerField';
 import { CompanyLogo } from '../components/CompanyLogo';
 import { COLORS, SPACING, RADIUS, themedStyles, TYPE } from '../theme/colors';
+import { AppText as Text } from '../components/AppText';
 
 export const AddStockScreen = ({ navigation }) => {
   const {

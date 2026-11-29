@@ -4,9 +4,10 @@
  * [{ value, color }]; the centre shows a label and a value.
  */
 import React, { useState } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { COLORS, TYPE, themedStyles } from '../theme/colors';
+import { AppText } from './AppText';
 
 export const AllocationDonut = ({ slices, size = 180, thickness = 26, label, value, fullValue, half = false }) => {
   const [renderedWidth, setRenderedWidth] = useState(size);
@@ -54,8 +55,8 @@ export const AllocationDonut = ({ slices, size = 180, thickness = 26, label, val
           setCaption((last) => last.width === layout.width && last.height === layout.height
             ? last : { width: layout.width, height: layout.height });
         }}>
-          {!!label && <Text style={styles.label}>{label}</Text>}
-          {!!value && <Text style={styles.value} accessibilityLabel={fullValue}>{value}</Text>}
+          {!!label && <AppText style={styles.label}>{label}</AppText>}
+          {!!value && <AppText style={styles.value} accessibilityLabel={fullValue}>{value}</AppText>}
         </View>
       </View>}
     </View>

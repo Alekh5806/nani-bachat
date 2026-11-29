@@ -3,11 +3,12 @@
  * Premium styled header with gradient text option
  */
 import React from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from './Icon';
 import { ProfileButton } from './ProfileButton';
-import { COLORS, SPACING, themedStyles, TYPE } from '../theme/colors';
+import { AppText } from './AppText';
+import { COLORS, SPACING, themedStyles } from '../theme/colors';
 
 export const ScreenHeader = ({
   title,
@@ -32,7 +33,7 @@ export const ScreenHeader = ({
       {rightIcon && (typeof rightIcon === 'string'
         ? <Icon name={rightIcon} size={16} color={COLORS.onAccent} style={styles.actionIcon} />
         : <View style={styles.actionIcon}>{rightIcon}</View>)}
-      {rightLabel && <Text style={styles.actionLabel}>{rightLabel}</Text>}
+      {rightLabel && <AppText variant="button" style={styles.actionLabel}>{rightLabel}</AppText>}
     </Pressable>
   );
 
@@ -49,8 +50,8 @@ export const ScreenHeader = ({
               </Pressable>
             )}
             <View style={styles.titleBlock}>
-              <Text accessibilityRole="header" style={styles.title}>{title}</Text>
-              {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+              <AppText variant="screenTitle" accessibilityRole="header" style={styles.title}>{title}</AppText>
+              {subtitle && <AppText variant="secondary" style={styles.subtitle}>{subtitle}</AppText>}
             </View>
           </View>
           {action}
@@ -107,11 +108,9 @@ const styles = themedStyles(() => ({
     justifyContent: 'center',
   },
   title: {
-    ...TYPE.screenTitle,
     color: COLORS.textPrimary,
   },
   subtitle: {
-    ...TYPE.secondary,
     color: COLORS.textMuted,
     marginTop: 4,
   },
@@ -132,7 +131,6 @@ const styles = themedStyles(() => ({
     marginRight: SPACING.xs,
   },
   actionLabel: {
-    ...TYPE.button,
     color: COLORS.onAccent,
     flexShrink: 1,
   },

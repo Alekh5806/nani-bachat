@@ -1,10 +1,11 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { GrowthChart } from './GrowthChart';
 import { fetchPages } from '../config/fetchPages';
 import { COLORS, RADIUS, SPACING, TYPE, themedStyles } from '../theme/colors';
 import { chartPoints, firstDayOfRange, historyCovered } from '../utils/portfolioHistory';
+import { AppText } from './AppText';
 
 const RANGES = [
   { label: '1W', days: 7 }, { label: '1M', days: 30 },
@@ -54,15 +55,15 @@ export function PortfolioHistory({ recent, complete, today, refreshKey }) {
             accessibilityLabel={item.days ? 'Last ' + item.days + ' days' : 'All history'}
             onPress={() => setRange(item)}
             style={({ pressed }) => [styles.range, range === item && styles.active, pressed && styles.pressed]}>
-            <Text style={[styles.rangeText, range === item && styles.activeText]}>{item.label}</Text>
+            <AppText style={[styles.rangeText, range === item && styles.activeText]}>{item.label}</AppText>
           </Pressable>
         ))}
       </View>
       {failed ? (
         <Pressable accessibilityRole="button" onPress={() => setRetry((n) => n + 1)} style={styles.retry}>
-          <Text style={styles.status}>Full history couldn’t refresh. Try again</Text>
+          <AppText style={styles.status}>Full history couldn’t refresh. Try again</AppText>
         </Pressable>
-      ) : !ready && <Text style={styles.status} accessibilityLiveRegion="polite">Loading full history…</Text>}
+      ) : !ready && <AppText style={styles.status} accessibilityLiveRegion="polite">Loading full history…</AppText>}
     </View>
   );
 }

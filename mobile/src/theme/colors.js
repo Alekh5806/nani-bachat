@@ -67,6 +67,8 @@ const DARK = {
   logoBorder: '#2A2B2F',
 
   tabBarBg: '#111213',
+  tabBarMaterial: 'rgba(40, 40, 42, 0.78)',
+  tabBarOutline: 'rgba(255, 255, 255, 0.14)',
   tabBarActive: '#879DFF',
   tabBarInactive: '#F3F2EF',
 
@@ -135,6 +137,8 @@ const LIGHT = {
   logoBorder: '#E7E5DF',
 
   tabBarBg: '#FFFFFF',
+  tabBarMaterial: 'rgba(255, 255, 255, 0.84)',
+  tabBarOutline: 'rgba(255, 255, 255, 0.8)',
   tabBarActive: '#1E41DB',
   tabBarInactive: '#161615',
 
