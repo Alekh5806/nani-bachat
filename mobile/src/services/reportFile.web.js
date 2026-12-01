@@ -1,4 +1,4 @@
-import { PDF_MIME_TYPE } from './monthlyReport';
+import { PDF_MIME_TYPE } from './poolReport';
 
 export const createReportFile = ({ bytes, name }) => {
   const file = new File([bytes], name, { type: PDF_MIME_TYPE });

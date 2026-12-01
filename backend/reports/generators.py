@@ -3,31 +3,33 @@ PDF Report Generator for PoolVest.
 Generates monthly summary reports with portfolio details.
 """
 import io
-from datetime import datetime
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch, mm
+from reportlab.lib.units import mm
 from reportlab.platypus import (
     SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable
 )
-from reportlab.lib.enums import TA_CENTER, TA_RIGHT
+from reportlab.lib.enums import TA_CENTER
 
 from django.contrib.auth import get_user_model
+from django.utils import timezone
 from investments.models import Stock
 from contributions.models import Contribution
-from dividends.models import Dividend
 from portfolio.services import PortfolioService
+
+from .data import visible_contributions
 
 Member = get_user_model()
 
 
-def generate_monthly_report(month: str) -> io.BytesIO:
+def generate_monthly_report(month: str, user) -> io.BytesIO:
     """
     Generate a PDF monthly report.
 
     Args:
         month: Month in YYYY-MM format
+        user: Authenticated member requesting the report
 
     Returns:
         BytesIO buffer containing the PDF
@@ -54,6 +56,7 @@ def generate_monthly_report(month: str) -> io.BytesIO:
         textColor=colors.HexColor('#1E293B'),
         spaceBefore=15,
         spaceAfter=10,
+        keepWithNext=True,
     ))
 
     elements = []
@@ -65,7 +68,7 @@ def generate_monthly_report(month: str) -> io.BytesIO:
         styles['Normal']
     ))
     elements.append(Paragraph(
-        f'Generated: {datetime.now().strftime("%d %B %Y, %I:%M %p")}',
+        f'Generated: {timezone.localtime():%d %B %Y, %I:%M %p} IST',
         styles['Normal']
     ))
     elements.append(Spacer(1, 20))
@@ -76,20 +79,20 @@ def generate_monthly_report(month: str) -> io.BytesIO:
     elements.append(Spacer(1, 15))
 
     # ── Portfolio Summary ──
-    elements.append(Paragraph('Portfolio Summary', styles['SectionHeader']))
+    elements.append(Paragraph('Portfolio Summary at Download', styles['SectionHeader']))
     portfolio = PortfolioService.get_portfolio_summary()
 
     summary_data = [
-        ['Metric', 'Value'],
-        ['Total Invested', f'₹{portfolio["total_invested"]:,.2f}'],
-        ['Current Value', f'₹{portfolio["current_value"]:,.2f}'],
-        ['Pool Cash', f'₹{portfolio.get("cash_balance", 0):,.2f}'],
-        ['Active Stock Value', f'₹{portfolio.get("active_stock_value", 0):,.2f}'],
-        ['Profit/Loss', f'₹{portfolio["profit_loss"]:,.2f}'],
-        ['Realized P/L', f'₹{portfolio.get("realized_profit_loss", 0):,.2f}'],
-        ['Unrealized P/L', f'₹{portfolio.get("unrealized_profit_loss", 0):,.2f}'],
+        ['Metric', 'Value (INR)'],
+        ['Total Invested', f'{portfolio["total_invested"]:,.2f}'],
+        ['Current Value', f'{portfolio["current_value"]:,.2f}'],
+        ['Pool Cash', f'{portfolio.get("cash_balance", 0):,.2f}'],
+        ['Active Stock Value', f'{portfolio.get("active_stock_value", 0):,.2f}'],
+        ['Profit/Loss', f'{portfolio["profit_loss"]:,.2f}'],
+        ['Realized P/L', f'{portfolio.get("realized_profit_loss", 0):,.2f}'],
+        ['Unrealized P/L', f'{portfolio.get("unrealized_profit_loss", 0):,.2f}'],
         ['Growth %', f'{portfolio["growth_percentage"]}%'],
-        ['Total Dividends', f'₹{portfolio["total_dividends"]:,.2f}'],
+        ['Total Dividends', f'{portfolio["total_dividends"]:,.2f}'],
     ]
 
     summary_table = Table(summary_data, colWidths=[200, 200])
@@ -112,18 +115,17 @@ def generate_monthly_report(month: str) -> io.BytesIO:
     stocks = Stock.objects.filter(is_sold=False)
 
     if stocks.exists():
-        stock_data = [['Stock', 'Qty', 'Buy Price', 'Current', 'P/L %']]
+        stock_data = [['Stock', 'Qty', 'Buy Price (INR)', 'Current (INR)', 'P/L %']]
         for s in stocks:
-            pnl_color = '#10B981' if s.profit_loss_percentage >= 0 else '#EF4444'
             stock_data.append([
                 f'{s.name}\n({s.symbol})',
                 str(s.quantity),
-                f'₹{s.buy_price:,.2f}',
-                f'₹{s.current_price:,.2f}',
+                f'{s.buy_price:,.2f}',
+                f'{s.current_price:,.2f}',
                 f'{s.profit_loss_percentage}%',
             ])
 
-        stock_table = Table(stock_data, colWidths=[150, 50, 90, 90, 70])
+        stock_table = Table(stock_data, colWidths=[150, 50, 90, 90, 70], repeatRows=1)
         stock_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1E293B')),
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
@@ -142,20 +144,22 @@ def generate_monthly_report(month: str) -> io.BytesIO:
     elements.append(Spacer(1, 20))
 
     # ── Member Contributions ──
-    elements.append(Paragraph(f'Contributions - {month}', styles['SectionHeader']))
-    contributions = Contribution.objects.filter(month=month).select_related('member')
+    contribution_title = 'Contributions' if user.is_staff or user.role == 'admin' else 'Your Contributions'
+    elements.append(Paragraph(f'{contribution_title} - {month}', styles['SectionHeader']))
+    contributions = visible_contributions(
+        Contribution.objects.filter(month=month), user,
+    ).select_related('member')
 
     if contributions.exists():
-        contrib_data = [['Member', 'Amount', 'Status']]
+        contrib_data = [['Member', 'Amount (INR)', 'Status']]
         for c in contributions:
-            status_color = '#10B981' if c.status == 'paid' else '#EF4444'
             contrib_data.append([
                 c.member.name,
-                f'₹{c.amount:,.2f}',
+                f'{c.amount:,.2f}',
                 c.status.upper(),
             ])
 
-        contrib_table = Table(contrib_data, colWidths=[200, 100, 100])
+        contrib_table = Table(contrib_data, colWidths=[200, 100, 100], repeatRows=1)
         contrib_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#0F766E')),
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
@@ -178,18 +182,18 @@ def generate_monthly_report(month: str) -> io.BytesIO:
     members = Member.objects.filter(is_active=True)
 
     if members.exists():
-        member_data = [['Member', 'Contributed', 'Value', 'P/L', 'Own %']]
+        member_data = [['Member', 'Contrib. (INR)', 'Value (INR)', 'P/L (INR)', 'Own %']]
         for m in members:
             mp = PortfolioService.get_member_portfolio(m)
             member_data.append([
                 m.name,
-                f'₹{mp["total_contribution"]:,.2f}',
-                f'₹{mp["current_value"]:,.2f}',
-                f'₹{mp["profit_loss"]:,.2f}',
+                f'{mp["total_contribution"]:,.2f}',
+                f'{mp["current_value"]:,.2f}',
+                f'{mp["profit_loss"]:,.2f}',
                 f'{mp["ownership_percentage"]}%',
             ])
 
-        member_table = Table(member_data, colWidths=[100, 90, 90, 90, 60])
+        member_table = Table(member_data, colWidths=[100, 90, 90, 90, 60], repeatRows=1)
         member_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#7C3AED')),
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),

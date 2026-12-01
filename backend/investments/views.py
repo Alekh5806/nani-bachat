@@ -18,6 +18,7 @@ from .serializers import (
     SaleEditSerializer, StockCreateSerializer,
     StockSellSerializer, StockSerializer,
 )
+from .transactions import purchase_events
 from accounts.permissions import IsAdmin
 from portfolio.services import StockPriceService
 
@@ -195,31 +196,7 @@ class StockTransactionView(generics.GenericAPIView):
 
     def get(self, request):
         lots = list(Stock.objects.select_related('buyer', 'purchase_lot'))
-        purchases = {lot.pk: lot for lot in lots if lot.purchase_lot_id is None}
-        for lot in lots:
-            if lot.purchase_lot_id and lot.purchase_lot.original_purchase:
-                purchases.setdefault(lot.purchase_lot_id, lot.purchase_lot)
-
-        events = []
-        for lot in purchases.values():
-            purchase = lot.original_purchase or {
-                'symbol': lot.symbol,
-                'name': lot.name,
-                'date': lot.buy_date.isoformat(),
-                'quantity': lot.quantity,
-                'price': lot.buy_price,
-                'brokerage': lot.brokerage,
-                'amount': lot.total_invested,
-                'buyer_name': lot.buyer.name if lot.buyer else None,
-                'notes': '' if lot.is_sold else lot.notes,
-            }
-            events.append({
-                **purchase,
-                'id': lot.pk,
-                'type': 'buy',
-                'has_remaining_lot': not lot.is_sold and lot.deleted_at is None,
-                'legacy': lot.is_sold and not lot.original_purchase,
-            })
+        events = list(purchase_events(lots))
 
         for lot in lots:
             if lot.is_sold and lot.sell_date:

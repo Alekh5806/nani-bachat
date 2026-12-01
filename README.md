@@ -29,7 +29,7 @@
 | 🎁 **Dividend Tracking** | Record and distribute dividend income per member |
 | 📊 **Portfolio Dashboard** | Interactive charts (growth line chart, allocation pie chart) |
 | 👥 **Member Management** | View all 10 members with their portfolio breakdown |
-| 📄 **PDF Reports** | Generate monthly portfolio reports |
+| 📄 **PDF Reports** | Download daily activity and monthly portfolio reports from Profile |
 | ⚡ **Real-time Prices** | Auto-refresh stock prices via Celery scheduled tasks |
 | 🌙 **Premium Dark UI** | Glassmorphism, gradients, fintech-grade design |
 
@@ -241,6 +241,7 @@ Then scan the QR code with **Expo Go** app on your Android device, or press `a` 
 ### Reports
 | Method | Endpoint | Description |
 |--------|----------|-------------|
+| GET | `/api/reports/daily/?date=YYYY-MM-DD` | Download a daily activity and portfolio PDF. Defaults to today in India. |
 | GET | `/api/reports/monthly/` | Download monthly PDF report |
 
 ---

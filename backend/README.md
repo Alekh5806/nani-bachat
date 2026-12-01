@@ -20,7 +20,8 @@ python manage.py runserver
 - GET /api/investments/stocks/ - Stock list
 - GET /api/contributions/ - Contributions
 - GET /api/dividends/ - Dividends
-- GET /api/reports/monthly/ - PDF report
+- GET /api/reports/daily/?date=YYYY-MM-DD - Daily activity and portfolio PDF
+- GET /api/reports/monthly/ - Monthly portfolio PDF
 
 ### Test Credentials
 - Admin: 9999999999 / admin123

@@ -54,6 +54,7 @@ export const DatePickerField = ({
   placeholder = 'Select date',
   minDate,
   maxDate,
+  today = todayString(),
   error,
   clearable = false,
   style,
@@ -61,13 +62,14 @@ export const DatePickerField = ({
 }) => {
   const [open, setOpen] = useState(false);
   const selected = parseDateString(value);
-  const [cursor, setCursor] = useState(() => selected || new Date());
+  const todayDate = parseDateString(today);
+  const [cursor, setCursor] = useState(() => selected || todayDate);
 
   const min = parseDateString(minDate);
   const max = parseDateString(maxDate);
 
   const openPicker = () => {
-    setCursor(parseDateString(value) || new Date());
+    setCursor(selected || todayDate);
     setOpen(true);
   };
 
@@ -101,15 +103,6 @@ export const DatePickerField = ({
     onChange(toDateString(date));
     setOpen(false);
   };
-
-  const selectToday = () => {
-    const now = new Date();
-    if (isDisabled(now)) return;
-    onChange(todayString());
-    setOpen(false);
-  };
-
-  const todayStr = todayString();
 
   return (
     <View style={[styles.container, style]}>
@@ -147,25 +140,29 @@ export const DatePickerField = ({
         onDismiss={() => setOpen(false)}
         buttons={[
           { text: 'Cancel', onPress: () => setOpen(false) },
-          { text: 'Today', onPress: selectToday },
+          { text: 'Today', onPress: () => pick(todayDate) },
         ]}
       >
         <View style={styles.calendar}>
         {/* Month / year navigation */}
         <View style={styles.navRow}>
-          <Pressable onPress={() => shiftYear(-1)} style={styles.navBtn} hitSlop={6}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Previous year"
+            onPress={() => shiftYear(-1)} style={styles.navBtn} hitSlop={6}>
             <AppIcon name="play-back" size={14} color={COLORS.textSecondary} />
           </Pressable>
-          <Pressable onPress={() => shiftMonth(-1)} style={styles.navBtn} hitSlop={6}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Previous month"
+            onPress={() => shiftMonth(-1)} style={styles.navBtn} hitSlop={6}>
             <AppIcon name="chevron-back" size={18} color={COLORS.textPrimary} />
           </Pressable>
           <AppText style={styles.navTitle}>
             {MONTH_NAMES[cursor.getMonth()]} {cursor.getFullYear()}
           </AppText>
-          <Pressable onPress={() => shiftMonth(1)} style={styles.navBtn} hitSlop={6}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Next month"
+            onPress={() => shiftMonth(1)} style={styles.navBtn} hitSlop={6}>
             <AppIcon name="chevron-forward" size={18} color={COLORS.textPrimary} />
           </Pressable>
-          <Pressable onPress={() => shiftYear(1)} style={styles.navBtn} hitSlop={6}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Next year"
+            onPress={() => shiftYear(1)} style={styles.navBtn} hitSlop={6}>
             <AppIcon name="play-forward" size={14} color={COLORS.textSecondary} />
           </Pressable>
         </View>
@@ -181,11 +178,14 @@ export const DatePickerField = ({
             if (!date) return <View key={`blank-${index}`} style={styles.dayCell} />;
             const dateStr = toDateString(date);
             const isSelected = dateStr === value;
-            const isToday = dateStr === todayStr;
+            const isToday = dateStr === today;
             const disabled = isDisabled(date);
             return (
               <Pressable
                 key={dateStr}
+                accessibilityRole="button"
+                accessibilityLabel={formatDateDisplay(dateStr)}
+                accessibilityState={{ selected: isSelected, disabled }}
                 onPress={() => pick(date)}
                 disabled={disabled}
                 style={({ pressed }) => [

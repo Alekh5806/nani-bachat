@@ -4,10 +4,10 @@ import { EncodingType, getContentUriAsync, StorageAccessFramework } from 'expo-f
 import { startActivityAsync } from 'expo-intent-launcher';
 import * as Sharing from 'expo-sharing';
 
-import { PDF_MIME_TYPE } from './monthlyReport';
+import { PDF_MIME_TYPE } from './poolReport';
 
 export const createReportFile = ({ bytes, name }) => {
-  const directory = new Directory(Paths.cache, 'monthly-reports');
+  const directory = new Directory(Paths.cache, 'pool-reports');
   directory.create({ idempotent: true });
   const file = new File(directory, name);
   file.create({ overwrite: true });
@@ -23,7 +23,7 @@ export const canShareReport = () => Sharing.isAvailableAsync();
 export const shareReport = (file) => Sharing.shareAsync(file.uri, {
   mimeType: PDF_MIME_TYPE,
   UTI: 'com.adobe.pdf',
-  dialogTitle: 'Share monthly pool report',
+  dialogTitle: 'Share pool report',
 });
 
 export const openReport = async (file) => {

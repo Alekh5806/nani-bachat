@@ -301,7 +301,7 @@ class PortfolioService:
         return Decimal(str(value or 0))
 
     @staticmethod
-    def get_portfolio_summary() -> dict:
+    def get_portfolio_summary(*, include_holdings=False) -> dict:
         """Calculate complete portfolio summary, including cash from realized sales."""
         from investments.models import Stock
         from dividends.models import Dividend
@@ -315,6 +315,7 @@ class PortfolioService:
         active_stock_value = Decimal('0.00')
         sold_stock_invested = Decimal('0.00')
         realized_sale_value = Decimal('0.00')
+        holdings = {}
 
         # Get unique symbols and fetch live prices
         symbols = active_stocks.order_by('symbol').values_list('symbol', flat=True).distinct()
@@ -331,7 +332,14 @@ class PortfolioService:
 
             # Use live price if available, otherwise use stored current_price
             price = live_prices.get(s.symbol, s.current_price)
-            active_stock_value += price * s.quantity
+            value = price * s.quantity
+            active_stock_value += value
+            if include_holdings:
+                holding = holdings.setdefault(s.symbol, {
+                    'symbol': s.symbol, 'name': s.name, 'quantity': 0, 'value': Decimal('0.00'),
+                })
+                holding['quantity'] += s.quantity
+                holding['value'] += value
 
         for s in sold_stocks:
             sold_stock_invested += s.total_invested
@@ -362,7 +370,7 @@ class PortfolioService:
             if capital_basis > 0 else 0
         )
 
-        return {
+        summary = {
             'total_invested': round(float(capital_basis), 2),
             'current_value': round(float(total_current_value), 2),
             'profit_loss': round(float(total_profit_loss), 2),
@@ -377,6 +385,9 @@ class PortfolioService:
             'realized_profit_loss': round(float(realized_profit_loss), 2),
             'unrealized_profit_loss': round(float(unrealized_profit_loss), 2),
         }
+        if include_holdings:
+            summary['holdings'] = sorted(holdings.values(), key=lambda holding: (-holding['value'], holding['symbol']))
+        return summary
 
     @staticmethod
     def get_member_portfolio(member) -> dict:

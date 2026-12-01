@@ -8,17 +8,19 @@ import Toast from 'react-native-toast-message';
 import { expo } from '../../app.json';
 import { AppText as Text } from '../components/AppText';
 import { AvatarPicker } from '../components/AvatarPicker';
-import { MonthlyReportSheet } from '../components/MonthlyReportSheet';
+import { formatDateDisplay } from '../components/DatePickerField';
+import { PoolReportSheet } from '../components/PoolReportSheet';
 import { ProfileSheet } from '../components/ProfileSheet';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { TabBarSpacer } from '../components/TabBarSpacer';
 import { UserAvatar } from '../components/UserAvatar';
-import { getReportMonth } from '../services/monthlyReport';
+import { getReportMonth } from '../services/poolReport';
 import { useAuthStore } from '../store/authStore';
 import { useThemeStore } from '../store/themeStore';
 import { useTextSizeStore } from '../store/textSizeStore';
 import { COLORS, RADIUS, SPACING, TYPE, themedStyles } from '../theme/colors';
 import { Alert } from '../utils/alert';
+import { todayInClub } from '../utils/portfolioHistory';
 
 const APPEARANCE_OPTIONS = [
   { value: 'system', label: 'Use device setting', Icon: Monitor },
@@ -137,10 +139,18 @@ export const ProfileScreen = ({ navigation }) => {
             )}
             <ProfileRow
               Icon={DocumentText}
+              label="Daily pool report"
+              detail={formatDateDisplay(todayInClub())}
+              ActionIcon={DocumentDownload}
+              onPress={() => setActiveSheet('dailyReport')}
+            />
+            <View style={styles.divider} />
+            <ProfileRow
+              Icon={DocumentText}
               label="Monthly pool report"
               detail={currentMonth.label}
               ActionIcon={DocumentDownload}
-              onPress={() => setActiveSheet(currentMonth)}
+              onPress={() => setActiveSheet('monthlyReport')}
             />
           </View>
 
@@ -169,8 +179,8 @@ export const ProfileScreen = ({ navigation }) => {
         <PreferenceSheet title="Text size" subtitle="Compact uses the app’s standard text size."
           options={TEXT_SIZE_OPTIONS} selected={textSize} onDismiss={closeSheet} onSelect={setTextSize} />
       )}
-      {activeSheet && typeof activeSheet === 'object' && (
-        <MonthlyReportSheet month={activeSheet} onDismiss={closeSheet} />
+      {(activeSheet === 'dailyReport' || activeSheet === 'monthlyReport') && (
+        <PoolReportSheet month={activeSheet === 'monthlyReport' ? currentMonth : null} onDismiss={closeSheet} />
       )}
     </View>
   );

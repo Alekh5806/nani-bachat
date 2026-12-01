@@ -4,26 +4,32 @@ import { ArrowRight2, DocumentDownload, ExportSquare, Share } from 'iconsax-reac
 import Toast from 'react-native-toast-message';
 import { WebView } from 'react-native-webview';
 
+import { DatePickerField } from './DatePickerField';
 import { ProfileSheet } from './ProfileSheet';
-import { fetchMonthlyReport } from '../services/monthlyReport';
+import { fetchPoolReport } from '../services/poolReport';
 import {
   canShareReport, createReportFile, openReport, releaseReportFile, saveReport, shareReport,
 } from '../services/reportFile';
 import { useAuthStore } from '../store/authStore';
 import { COLORS, RADIUS, SPACING, TYPE, themedStyles } from '../theme/colors';
+import { todayInClub } from '../utils/portfolioHistory';
 import { AppText as Text } from './AppText';
 
 const INLINE_PREVIEW = Platform.OS === 'ios';
 
-export const MonthlyReportSheet = ({ month, onDismiss }) => {
+export const PoolReportSheet = ({ month, onDismiss }) => {
+  const [today] = useState(todayInClub);
+  const [day, setDay] = useState(today);
   const [report, setReport] = useState(null);
   const [canShare, setCanShare] = useState(false);
-  const [downloadFailed, setDownloadFailed] = useState(false);
+  const [downloadError, setDownloadError] = useState('');
   const [previewFailed, setPreviewFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [actionError, setActionError] = useState('');
   const [busy, setBusy] = useState(false);
   const actionInProgress = useRef(false);
+  const monthKey = month?.key;
+  const title = month ? 'Monthly Pool Report' : 'Daily Pool Report';
 
   useEffect(() => {
     const controller = new AbortController();
@@ -32,14 +38,18 @@ export const MonthlyReportSheet = ({ month, onDismiss }) => {
 
     const download = async () => {
       try {
-        const pdf = await fetchMonthlyReport(month.key, controller.signal);
+        const pdf = await fetchPoolReport({ day, month: monthKey, signal: controller.signal });
         if (controller.signal.aborted || token !== useAuthStore.getState().token) return;
         localFile = createReportFile(pdf);
         setReport(localFile);
         const available = await canShareReport(localFile);
         if (!controller.signal.aborted) setCanShare(available);
-      } catch {
-        if (!controller.signal.aborted && !localFile) setDownloadFailed(true);
+      } catch (error) {
+        if (controller.signal.aborted || localFile) return;
+        const status = error.response?.status;
+        setDownloadError(status === 401 ? 'Sign in again to download your report.'
+          : status === 400 ? 'Choose today or a past date.'
+          : 'Couldn’t download the PDF.');
       }
     };
     download();
@@ -48,10 +58,20 @@ export const MonthlyReportSheet = ({ month, onDismiss }) => {
       controller.abort();
       if (localFile) releaseReportFile(localFile);
     };
-  }, [month.key, attempt]);
+  }, [day, monthKey, attempt]);
+
+  const changeDate = (value) => {
+    if (value === day || actionInProgress.current) return;
+    setReport(null);
+    setCanShare(false);
+    setDownloadError('');
+    setPreviewFailed(false);
+    setActionError('');
+    setDay(value);
+  };
 
   const retry = () => {
-    setDownloadFailed(false);
+    setDownloadError('');
     setAttempt((count) => count + 1);
   };
 
@@ -76,17 +96,20 @@ export const MonthlyReportSheet = ({ month, onDismiss }) => {
 
   return (
     <ProfileSheet
-      title="Monthly pool report"
-      subtitle={month.label}
+      title={title}
+      subtitle={month?.label}
       onDismiss={onDismiss}
       expanded={showPreview}
     >
+      {!month && (
+        <DatePickerField label="Report date" value={day} onChange={changeDate} maxDate={today} today={today} />
+      )}
       {!report ? (
         <View style={styles.status}>
-          {downloadFailed ? (
+          {downloadError ? (
             <>
               <Text accessibilityLiveRegion="polite" style={styles.statusText}>
-                Couldn’t download the PDF.
+                {downloadError}
               </Text>
               <Pressable accessibilityRole="button" onPress={retry} style={styles.retry}>
                 <Text style={styles.retryText}>Try again</Text>
@@ -104,7 +127,7 @@ export const MonthlyReportSheet = ({ month, onDismiss }) => {
           {showPreview && (
             <View style={styles.preview}>
               <WebView
-                accessibilityLabel="Monthly pool report PDF"
+                accessibilityLabel={`${title} PDF`}
                 source={{ uri: report.uri }}
                 allowingReadAccessToURL={report.uri}
                 originWhitelist={['file://*']}
@@ -133,7 +156,7 @@ export const MonthlyReportSheet = ({ month, onDismiss }) => {
             )}
             {(!INLINE_PREVIEW || canShare) && (
               <ReportAction
-                label={INLINE_PREVIEW ? 'Save or share PDF' : 'Save PDF'}
+                label={INLINE_PREVIEW ? 'Save or share PDF' : Platform.OS === 'web' ? 'Download PDF' : 'Save PDF'}
                 Icon={DocumentDownload}
                 disabled={busy}
                 onPress={() => runAction(saveReport, 'Couldn’t save the PDF. Try again.')}
