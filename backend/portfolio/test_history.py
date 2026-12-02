@@ -23,7 +23,7 @@ class PortfolioHistoryTests(TestCase):
         clock = patch('django.utils.timezone.now', return_value=datetime(2026, 11, 24, 20, tzinfo=dt_timezone.utc))
         clock.start()
         self.addCleanup(clock.stop)
-        refresh = patch('portfolio.services.StockPriceService.refresh_in_background')
+        refresh = patch('portfolio.services.StockPriceService.refresh_for_read')
         refresh.start()
         self.addCleanup(refresh.stop)
         self.member = get_user_model().objects.create_user(phone='9000000001', name='History test')

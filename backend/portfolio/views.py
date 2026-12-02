@@ -31,7 +31,7 @@ class DashboardView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        StockPriceService.refresh_in_background()
+        StockPriceService.refresh_for_read()
 
         # Portfolio summary
         portfolio = PortfolioService.get_portfolio_summary()

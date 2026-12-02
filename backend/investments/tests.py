@@ -27,10 +27,10 @@ class StockSummaryTests(TestCase):
         cache.delete('stock_price_POOL.NS')
         client = APIClient()
         client.force_authenticate(member)
-        with patch('investments.views.StockPriceService.refresh_in_background') as refresh, \
+        with patch('investments.views.StockPriceService.refresh_for_read') as refresh, \
                 patch('investments.views.StockPriceService.get_stock_price') as fetch:
             summary = client.get(reverse('investments:stock-summary')).json()
-        refresh.assert_called_once_with(['POOL.NS'])
+        refresh.assert_called_once_with()
         fetch.assert_not_called()
         self.assertEqual(summary['total_stocks'], 1)
         self.assertEqual(summary['total_current_value'], 480)
@@ -361,7 +361,7 @@ class StockSoftDeleteTests(TestCase):
 
     def setUp(self):
         # The summary view starts a background live-price refresh; keep it out of the tests.
-        refresh = patch('portfolio.services.StockPriceService.refresh_in_background')
+        refresh = patch('portfolio.services.StockPriceService.refresh_for_read')
         refresh.start()
         self.addCleanup(refresh.stop)
         self.admin = get_user_model().objects.create_user(phone='9000000011', name='Admin', role='admin')
@@ -470,7 +470,7 @@ class StockTransactionHistoryTests(TestCase):
 
 
 class StockQuoteTimeTests(TestCase):
-    @patch('investments.views.StockPriceService.refresh_in_background')
+    @patch('investments.views.StockPriceService.refresh_for_read')
     def test_market_time_and_session_change_use_the_quote_that_values_the_holding(self, refresh):
         member = get_user_model().objects.create_user(phone='9000000004', name='Member')
         client = APIClient()
@@ -493,6 +493,9 @@ class StockQuoteTimeTests(TestCase):
         })
         try:
             self.assertEqual(client.get(url).json()['total_current_value'], 360)
+            self.assertEqual(PortfolioService.get_portfolio_summary()['active_stock_value'], 360)
+            allocation = PortfolioService.get_allocation_data()
+            self.assertEqual(next(row['value'] for row in allocation if row['symbol'] == stock.symbol), 360)
             Stock.objects.filter(pk=stock.pk).update(previous_close=None)
             self.assertIsNone(client.get(url).json()['total_day_change'])
         finally:

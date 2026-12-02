@@ -121,15 +121,14 @@ class StockDeleteView(generics.DestroyAPIView):
 
 
 class StockSummaryView(generics.GenericAPIView):
-    """Return open positions without waiting on the quote provider."""
+    """Return open positions and the latest available quote for each holding."""
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
+        StockPriceService.refresh_for_read()
         groups = defaultdict(list)
         for stock in Stock.objects.filter(is_sold=False):
             groups[stock.symbol].append(stock)
-        if groups:
-            StockPriceService.refresh_in_background(sorted(groups))
 
         summary = []
         for symbol, lots in groups.items():
@@ -140,15 +139,11 @@ class StockSummaryView(generics.GenericAPIView):
             fetched_at = latest.last_price_update
             previous_close = latest.previous_close
             value = sum(lot.current_value for lot in lots)
-            quote = cache.get(f'stock_price_{symbol}') or {}
-            cached_at = quote.get('quote_at')
-            cached_fetch = quote.get('fetched_at')
-            if (quote.get('current_price', 0) > 0 and
-                    (not fetched_at or (cached_fetch and cached_fetch >= fetched_at)) and
-                    (not quote_at or (cached_at and cached_at >= quote_at))):
+            quote = cache.get(f'stock_price_{symbol}')
+            if StockPriceService.is_current_quote(quote, latest):
                 value = Decimal(str(quote['current_price'])) * quantity
-                quote_at = cached_at
-                fetched_at = cached_fetch
+                quote_at = quote.get('quote_at')
+                fetched_at = quote.get('fetched_at')
                 previous_close = Decimal(str(quote.get('previous_close') or 0))
             elif latest.last_price_update and latest.current_price > 0:
                 value = latest.current_price * quantity

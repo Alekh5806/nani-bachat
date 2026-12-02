@@ -1,12 +1,12 @@
 """
 Stock price service for PoolVest.
-Fetches real-time stock prices from Yahoo Finance.
+Fetches stock quotes from Yahoo Finance.
 Supports NSE stocks with .NS suffix.
 """
 import logging
 import math
 import threading
-import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone as utc_timezone
 from decimal import Decimal
 from django.core.cache import cache
@@ -14,12 +14,12 @@ from django.utils import timezone
 
 logger = logging.getLogger(__name__)
 
-# Cache live quotes briefly so the app can feel current without hammering Yahoo.
-PRICE_CACHE_TIMEOUT = 60
-
-# Price refreshes run in the background so API requests never wait on Yahoo.
+# Expire quotes before the APK's next one-minute poll.
+PRICE_CACHE_TIMEOUT = 50
+PRICE_REFRESH_WAIT = 2
+PRICE_FETCH_WORKERS = 6
 _refresh_lock = threading.Lock()
-_last_refresh = 0.0
+_refresh_done = None
 HISTORY_CACHE_TIMEOUT = 1800
 
 
@@ -85,7 +85,7 @@ class StockPriceService:
                 f'https://query1.finance.yahoo.com/v8/finance/chart/{symbol}',
                 params={'range': '1d', 'interval': '1m'},
                 headers={'User-Agent': 'Mozilla/5.0'},
-                timeout=15,
+                timeout=(2, 4),
             )
             response.raise_for_status()
 
@@ -174,50 +174,65 @@ class StockPriceService:
             return None
 
     @staticmethod
-    def refresh_in_background(symbols: list = None) -> None:
-        """
-        Start a price refresh without blocking the caller. Runs at most once per
-        cache window and never two at the same time; requests keep using the
-        prices already stored in the database until the refresh finishes.
-        """
-        global _last_refresh
-        if time.time() - _last_refresh < PRICE_CACHE_TIMEOUT:
-            return
-        if not _refresh_lock.acquire(blocking=False):
-            return
-        _last_refresh = time.time()
+    def refresh_for_read() -> None:
+        """Give this poll a short chance to see new quotes, sharing one refresh per process."""
+        global _refresh_done
 
-        def run():
-            from django.db import close_old_connections
+        def run(done):
+            from django.db import connections
             try:
-                StockPriceService.refresh_active_stock_prices(symbols)
-            except Exception as e:
-                logger.warning(f'Background price refresh failed: {e}')
+                StockPriceService.refresh_active_stock_prices(only_expired=True)
+            except Exception:
+                logger.exception('Background price refresh failed')
             finally:
-                close_old_connections()
-                _refresh_lock.release()
+                try:
+                    connections.close_all()
+                finally:
+                    done.set()
 
-        threading.Thread(target=run, daemon=True).start()
+        with _refresh_lock:
+            done = _refresh_done
+            if done is None or done.is_set():
+                done = threading.Event()
+                threading.Thread(target=run, args=(done,), daemon=True).start()
+                _refresh_done = done
+
+        done.wait(PRICE_REFRESH_WAIT)
 
     @staticmethod
-    def refresh_active_stock_prices(symbols: list = None) -> int:
-        """
-        Refresh and persist latest prices for active holdings.
-        This is safe to call from API requests, so production does not depend
-        on a separate Celery Beat process for price updates.
-        """
+    def refresh_active_stock_prices(symbols: list = None, *, only_expired=False) -> int:
+        """Fetch distinct holdings in parallel and persist each usable quote as it arrives."""
         from django.db.models import Q
         from investments.models import Stock
 
         active_stocks = Stock.objects.filter(is_sold=False)
         if symbols is None:
             symbols = list(active_stocks.order_by('symbol').values_list('symbol', flat=True).distinct())
+        else:
+            symbols = list(dict.fromkeys(symbols))
+        if only_expired:
+            symbols = [
+                symbol for symbol in symbols
+                if cache.get(f'stock_price_{symbol}') is None
+                and cache.add(f'stock_price_attempt_{symbol}', True, PRICE_CACHE_TIMEOUT)
+            ]
+        if not symbols:
+            return 0
 
         updated = 0
-        for symbol in symbols:
-            price_data = StockPriceService.get_stock_price(symbol)
-            current_price = price_data.get('current_price') if price_data else None
-            if current_price and current_price > 0:
+        with ThreadPoolExecutor(max_workers=PRICE_FETCH_WORKERS) as pool:
+            pending = {pool.submit(StockPriceService.get_stock_price, symbol): symbol for symbol in symbols}
+            for future in as_completed(pending):
+                symbol = pending[future]
+                try:
+                    price_data = future.result()
+                except Exception:
+                    logger.exception('Stock price fetch failed for %s', symbol)
+                    continue
+                current_price = price_data.get('current_price') if price_data else None
+                if not current_price or current_price <= 0:
+                    continue
+
                 fetched_at = price_data.get('fetched_at') or timezone.now()
                 quote_at = price_data.get('quote_at')
                 target = active_stocks.filter(symbol=symbol).filter(
@@ -236,6 +251,17 @@ class StockPriceService:
                 updated += count
 
         return updated
+
+    @staticmethod
+    def is_current_quote(quote, stock) -> bool:
+        """Check that a cached quote can replace the price already saved on a holding."""
+        if not quote or quote.get('current_price', 0) <= 0:
+            return False
+        fetched_at = quote.get('fetched_at')
+        quote_at = quote.get('quote_at')
+        if stock.last_price_update and (not fetched_at or fetched_at < stock.last_price_update):
+            return False
+        return not stock.market_quote_at or (quote_at is not None and quote_at >= stock.market_quote_at)
 
     @staticmethod
     def get_multiple_prices(symbols: list) -> dict:
@@ -317,21 +343,17 @@ class PortfolioService:
         realized_sale_value = Decimal('0.00')
         holdings = {}
 
-        # Get unique symbols and fetch live prices
+        # Use cached quotes where they are at least as recent as the saved prices.
         symbols = active_stocks.order_by('symbol').values_list('symbol', flat=True).distinct()
-        live_prices = {}
-        for symbol in symbols:
-            # Cached quotes only: no network call inside a request.
-            price_data = cache.get(f'stock_price_{symbol}')
-            if price_data and price_data.get('current_price', 0) > 0:
-                live_prices[symbol] = PortfolioService._money(price_data['current_price'])
+        quotes = cache.get_many(f'stock_price_{symbol}' for symbol in symbols)
 
         for s in active_stocks:
             invested = s.total_invested
             active_stock_invested += invested
 
-            # Use live price if available, otherwise use stored current_price
-            price = live_prices.get(s.symbol, s.current_price)
+            quote = quotes.get(f'stock_price_{s.symbol}')
+            price = (PortfolioService._money(quote['current_price'])
+                     if StockPriceService.is_current_quote(quote, s) else s.current_price)
             value = price * s.quantity
             active_stock_value += value
             if include_holdings:
@@ -442,9 +464,12 @@ class PortfolioService:
             stocks = active_stocks.filter(symbol=symbol)
             first = stocks.first()
             qty = sum(s.quantity for s in stocks)
-            quote = cache.get(f'stock_price_{symbol}') or {}
-            price = PortfolioService._money(quote.get('current_price'))
-            value = float(sum((price if price > 0 else s.current_price) * s.quantity for s in stocks))
+            quote = cache.get(f'stock_price_{symbol}')
+            value = float(sum(
+                (PortfolioService._money(quote['current_price'])
+                 if StockPriceService.is_current_quote(quote, stock) else stock.current_price) * stock.quantity
+                for stock in stocks
+            ))
             total_value += value
             allocation.append({
                 'symbol': symbol,
